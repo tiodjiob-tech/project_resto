@@ -1,0 +1,421 @@
+{% load static %}
+{% load pwa %}
+
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tableau de bord utilisateur</title>
+  <!-- Font Awesome -->
+    <link rel="stylesheet" href="{% static 'css/bordUser.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+
+  <style>
+    
+  </style>
+</head>
+
+<body>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <h2><i class="fa-solid fa-user-circle"></i> Mon Espace</h2>
+      <ul>
+        <li class="active" onclick="showSection('dashboard', this)">
+          <i class="fa-solid fa-gauge"></i> Tableau de bord
+        </li>
+        <li onclick="showSection('reservations', this)">
+          <i class="fa-solid fa-calendar-days"></i> Réservations
+        </li>
+        <li onclick="showSection('favoris', this)">
+          <i class="fa-solid fa-heart"></i> Favoris
+        </li>
+        <li onclick="showSection('avis', this)">
+          <i class="fa-solid fa-star"></i> Avis
+        </li>
+        <li onclick="showSection('profil', this)">
+          <i class="fa-solid fa-user"></i> Profil
+        </li>
+      </ul>
+    </div>
+
+    <div class="bottom-buttons">
+      <button onclick="window.location.href='{% url 'accueil' %}'">
+        <i class="fa-solid fa-house"></i> Accueil
+      </button>
+      {% if user.role == "administrateur" %}
+
+      <button onclick="window.location.href='{% url 'bordAdmin' %}'">
+        <i class="fa-solid  fa-user-shield"></i> Admin Mode 
+      </button>
+      {% endif %}
+      <a href="{% url 'deconnexionduuser' %}"><button>
+        <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
+      </button></a>
+    </div>
+  </aside>
+
+  <!-- OVERLAY -->
+  <div class="overlay" onclick="closeMenu()"></div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <header>
+      <i class="fa-solid fa-bars menu-toggle" onclick="toggleMenu()"></i>
+      <h1><i class="fa-solid fa-user"></i> Bienvenue, <span id="userName">{{ user.prenom}} {{ user.nom}}</span> {% if user.etat == 'bloque' %}<span style="color: red;">(Compte bloqué)</span>{% endif %}</h1>
+      <button id="themeToggle" class="theme-btn"><i class="fa-solid fa-moon"></i></button>
+      <a href="index.html" class="home-btn"><i class="fa-solid fa-house"></i> Accueil</a>
+    </header>
+
+    <!-- Dashboard -->
+    <section id="dashboard" class="active">
+      <h2>Vue d’ensemble</h2>
+      <div class="stats">
+        <div class="stat-box"><i class="fa-solid fa-utensils"></i><h3>{{ total_reservations }} Réservations</h3></div>
+        <div class="stat-box"><i class="fa-solid fa-heart"></i><h3>{{ total_favoris }} Favoris</h3></div>
+        <div class="stat-box"><i class="fa-solid fa-star"></i><h3>Dernier avis : “{{ dernier_c.description }}”</h3></div>
+      </div>
+      {% if  user.role == 'restaurateur' %}
+      <div style="display: flex;" id="chatWindow" class="chat-window">
+    <div class="chat-header">
+      <span id="chatTitle"> Votre ètes un restaurateur voici l'admin</span>
+      <button onclick="closeChat()">✖</button>
+    </div>
+    <div id="chatMessages" class="chat-messages">
+        {% for m in messages %}
+      {% if m.envoyeur == user %}
+      <div class="msg user"><strong>Vous :</strong> {{ m.message }}</div>
+      {% else %}
+      <div class="msg"><strong>Admin :</strong> {{ m.message }}</div>
+      {% endif %}
+      {% empty %}
+          <p>Aucun message.</p>
+        {% endfor %}
+    </div>
+    <div class="chat-input">
+      <form method="post" action="{% url 'tchat_admin' %}" >
+        {% csrf_token %}
+      <input type="text" id="chatInput" name="message" valeur="" placeholder="Écrire un message..." />
+      <button type="submit" >Envoyer <i class="fab fa-telegram-plane"></i></button>
+      </form>
+    </div>
+  </div>
+      {% elif user.etat == 'bloque' %}
+      <div style="display: flex;" id="chatWindow" class="chat-window">
+    <div class="chat-header">
+      <span id="chatTitle"> Votre compte est bloqué voici l'admin</span>
+      <button onclick="closeChat()">✖</button>
+    </div>
+    <div id="chatMessages" class="chat-messages">
+        {% for m in messages %}
+      {% if m.envoyeur == user %}
+      <div class="msg user"><strong>Vous :</strong> {{ m.message }}</div>
+      {% else %}
+      <div class="msg"><strong>Admin :</strong> {{ m.message }}</div>
+      {% endif %}
+      {% empty %}
+          <p>Aucun message.</p>
+        {% endfor %}
+    </div>
+    <div class="chat-input">
+      <form method="post" action="{% url 'tchat_admin' %}" >
+        {% csrf_token %}
+      <input type="text" id="chatInput" name="message" placeholder="Écrire un message..." />
+      <button type="submit" onclick="window.location.href='{% url 'tchat_admin' %}'">Envoyer <i class="fab fa-telegram-plane"></i></button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+    </section>
+
+    <!-- Réservations -->
+    <section id="reservations">
+      <h2>Historique des réservations</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th><th>Restaurant</th><th>Heure de début</th><th>Personnes</th><th>Place</th><th>Statut</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reser %}
+           <tr>
+            <td>{{ r.date |date:"d F Y" }}</td><td>{{ r.resto.nom }}</td><td>{{ r.heure_d |date:"H:i" }}</td><td>{{ r.nbr_personne }}</td><td>{{ r.nbr_personne }}</td><td>{{ r.statut }}</td>
+            <td><button onclick="openChat('{{ r.resto.nom }}')" ><i class="fa-solid fa-comment"></i></button>
+                <button onclick="window.location.href='{% url 'supprimerReserv' r.id %}'"><i class="fa-solid fa-trash"></i></button>
+                {% if r.statut == "Acceptée" %}
+                <button onclick="ouvrirItineraire({{ r.resto.latitude }}, {{ r.resto.longitude }})">
+                  <i class="fa-solid fa-location-arrow"></i> Itinéraire
+                </button>
+                {% endif%}
+              </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" style="text-align: center;">Aucune Reservations faites <i class="fas fa-store-slash"></i></td>
+          </tr>
+          {% endfor %}
+          {% comment %} <tr>
+            <td>12/09/2025</td><td>Le Gourmet</td><td>20h00</td><td>2</td><td>Confirmée</td>
+            <td><button onclick="openChat('Le Gourmet')"><i class="fa-solid fa-comment"></i></button>
+                <button onclick="confirmDelete(this)"><i class="fa-solid fa-trash"></i></button></td>
+          </tr>
+          <tr>
+            <td>05/09/2025</td><td>Bella Vita</td><td>19h30</td><td>4</td><td>Annulée</td>
+            <td><button onclick="openChat('Bella Vita')"><i class="fa-solid fa-comment"></i></button>
+                <button onclick="confirmDelete(this)"><i class="fa-solid fa-trash"></i></button></td>
+          </tr> {% endcomment %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Favoris -->
+    <section id="favoris">
+      <h2>Mes restaurants favoris</h2>
+
+      <div class="favoris-container">
+      {% if favori %}
+      
+      {% for resto in restos %}
+      {% if resto.id in favori %}
+        <div onclick="window.location.href='{% url 'presentationRestaurant' resto.id %}'" class="favori-card">
+          <img src="{{ resto.profil.url }}" alt="restaurant">
+          <div class="info">
+            <h4>{{ resto.nom }}</h4>
+            <p><i class="fa-solid fa-location-dot"></i> {{ resto.adresse }}</p>
+            <button onclick="event.stopPropagation(); window.location.href='{% url 'Favoris' resto.id %}'"><i class="fa-solid fa-heart-crack"></i> Retirer</button>
+          </div>
+        </div>
+          {% else %}
+        {% endif %}
+        
+        {% endfor %}
+          {% else %}
+          <p>Aucun restaurant favori <i class="fa-solid fa-heart-crack"></i>.</p>
+
+        {% endif %}
+        
+      </div>
+    </section>
+
+    <!-- Avis -->
+    <section id="avis">
+      <h2>Mes avis</h2>
+      <table>
+        <thead><tr><th>Restaurant</th><th>Notes </th><th>Commentaire</th><th>Date</th><th>Likes</th></tr></thead>
+        <tbody>
+          {% for c in commentaire %}
+          <tr><td>{{ c.resto.nom }}</td><td><i class="fa-solid fa-utensils"></i> {{ c.note |floatformat:1 }}</td><td>{{ c.description }}</td><td>{{ c.date }}</td><td><span class="likes">{{ c.nbr_like }}</span> <i style="color: red;" class="fa-solid fa-heart"></i></td></tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" style="text-align: center;">Aucun  Commentaires fait <i class="fas fa-comment-slash"></i></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Profil -->
+    <section id="profil">
+      <h2>Mes informations personnelles </h2>
+      {% if user.etat == 'bloque' %}
+      <h2 style="color: red;"> Vous ne pouvez plus modifier vos informations car votre compte est bloqué. </h2>
+      {% endif %}
+      <img
+  src="{% if user.image %}{{ user.image.url }}{% else %}/media/profil/user.png{% endif %}"
+  alt="Photo de profil"
+  width="150"
+>
+        <form action="{% url 'modificationduuser' %}" method="post" enctype="multipart/form-data" {% if user.etat == 'bloque' %} style="pointer-events: none; opacity: 0.5;"{% endif %}>
+          {% csrf_token %}
+          <label>Nom :</label><input type="text" name="nom" id="nom" value="{{ user.nom}}" {% if user.etat == 'bloque' %}readonly{% endif %} />
+          <label>Prénom :</label><input type="text" name="prenom" id="prenom" value="{{ user.prenom}}" {% if user.etat == 'bloque' %}readonly{% endif %} />
+          <label>Email :</label><input type="email" name="email" id="email" value="{{ user.email}}" {% if user.etat == 'bloque' %}readonly{% endif %} />
+          <label>Téléphone :</label><input type="text" name="telephone" id="tel" value="{{ user.telephone}}" {% if user.etat == 'bloque' %}readonly{% endif %} />
+          <label>Localisation :</label><input type="text" name="adresse" id="location" id="villes" value="{{ user.adresse}}" {% if user.etat == 'bloque' %}readonly{% endif %} />
+          <ul id="suggestions" class="suggestions"></ul>
+          <label>Description de soi :</label><input type="text" name="description" id="location" value="{{ user.description}}" {% if user.etat == 'bloque' %}readonly{% endif %} />
+          <label>Mot de passe :</label><input type="password" name="mdp" id="password" value="{{ user.password}}" {% if user.etat == 'bloque' %}readonly{% endif %} />
+          <div class="form-group full-width">
+                      <label for="dish-image">Photo de profil :</label>
+                      <input type="file" name="photo" id="dish-image" accept="image/*" {% if user.etat == 'bloque' %}readonly{% endif %}>
+                  </div>
+          <button type="submit"><i class="fa-solid fa-save"></i> Enregistrer</button>
+      
+      </form>
+    </section>
+  </div>
+
+  <!-- Fenêtre de chat -->
+  <div id="chatWindow" class="chat-window">
+    <div class="chat-header">
+      <span id="chatTitle"></span>
+      <button onclick="closeChat()">✖</button>
+    </div>
+    <div id="chatMessages" class="chat-messages"></div>
+    <div class="chat-input">
+      <input type="text" id="chatInput" placeholder="Écrire un message..." />
+      <button onclick="sendMessage()">Envoyer</button>
+    </div>
+  </div>
+  <script>
+const villesCameroun = [
+"Yaoundé","Douala","Bafoussam","Garoua","Bamenda",
+"Maroua","Ngaoundéré","Bertoua","Ebolowa","Kribi",
+"Limbe","Kumba","Dschang","Foumban","Nkongsamba",
+"Edéa","Sangmélima","Meiganga","Wum","Mbalmayo",
+"Mokolo","Tiko","Buea","Yagoua","Batouri"
+];
+
+const input = document.getElementById("villes");
+const suggestions = document.getElementById("suggestions");
+
+input.addEventListener("input", function() {
+    const valeur = this.value.toLowerCase();
+    suggestions.innerHTML = "";
+
+    if (valeur === "") return;
+
+    const resultats = villesCameroun.filter(ville =>
+        ville.toLowerCase().includes(valeur)
+    );
+
+    if (resultats.length === 0) {
+        suggestions.innerHTML = "<li>Ville non disponible</li>";
+        return;
+    }
+
+    resultats.forEach(ville => {
+        const li = document.createElement("li");
+        li.textContent = ville;
+        li.style.cursor = "pointer";
+
+        li.addEventListener("click", function() {
+            input.value = ville;
+            suggestions.innerHTML = "";
+        });
+
+        suggestions.appendChild(li);
+    });
+});
+</script>
+
+  <script>
+    // Menu + overlay
+    function toggleMenu() {
+      document.querySelector('.sidebar').classList.toggle('show');
+      document.querySelector('.overlay').classList.toggle('show');
+    }
+    function closeMenu() {
+      document.querySelector('.sidebar').classList.remove('show');
+      document.querySelector('.overlay').classList.remove('show');
+    }
+
+    // Navigation
+    function showSection(id, element) {
+      document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".sidebar li").forEach(li => li.classList.remove("active"));
+      element.classList.add("active");
+      closeMenu();
+    }
+
+    // Profil
+    function updateProfile(e) {
+      e.preventDefault();
+      const prenom = document.getElementById("prenom").value;
+      const nom = document.getElementById("nom").value;
+      document.getElementById("userName").textContent = `${prenom} ${nom}`;
+      alert("Vos informations ont été mises à jour !");
+    }
+
+    // Déconnexion
+   
+
+    // Suppression
+    function confirmDelete(btn) {
+      if (confirm("Voulez-vous vraiment supprimer cette réservation ?")) {
+        btn.closest("tr").remove();
+        alert("Réservation supprimée avec succès !");
+      }
+    }
+
+    // Chat
+    let currentChat = null;
+
+    function openChat(restaurant) {
+      currentChat = restaurant;
+      document.getElementById("chatWindow").style.display = "flex";
+      document.getElementById("chatTitle").textContent = `Chat avec ${restaurant}`;
+      document.getElementById("chatMessages").innerHTML =
+        `<div class="msg"><strong>${restaurant} :</strong> Bonjour ! Comment puis-je vous aider ?</div>`;
+    }
+
+    function closeChat() {
+      document.getElementById("chatWindow").style.display = "none";
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("chatInput");
+      const msg = input.value.trim();
+      if (!msg) return;
+      const chat = document.getElementById("chatMessages");
+      chat.innerHTML += `<div class="msg user"><strong>Vous :</strong> ${msg}</div>`;
+      input.value = "";
+      chat.scrollTop = chat.scrollHeight;
+      setTimeout(() => {
+        chat.innerHTML += `<div class="msg"><strong>${currentChat} :</strong> Merci pour votre message ! 😊</div>`;
+        chat.scrollTop = chat.scrollHeight;
+      }, 1000);
+    }
+
+    // Mode sombre / clair
+    const themeToggle = document.getElementById("themeToggle");
+    const currentTheme = localStorage.getItem("theme");
+
+    if (currentTheme === "dark") {
+      document.body.classList.add("dark");
+      themeToggle.innerHTML = '<i class="fa-solid fa-sun"></i>';
+    }
+
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+      themeToggle.innerHTML = isDark
+        ? '<i class="fa-solid fa-sun"></i>'
+        : '<i class="fa-solid fa-moon"></i>';
+    });
+  </script>
+
+
+  <script>
+function ouvrirItineraire(lat, lng){
+
+    if (navigator.geolocation) {
+
+        navigator.geolocation.getCurrentPosition(function(position){
+
+            let userLat = position.coords.latitude;
+            let userLng = position.coords.longitude;
+
+            // 🔥 URL Google Maps itinéraire
+            let url = `https://www.google.com/maps/dir/${userLat},${userLng}/${lat},${lng}`;
+
+            window.open(url, '_blank');
+
+        }, function(error){
+            alert("Impossible de récupérer votre position");
+        });
+
+    } else {
+        alert("Votre navigateur ne supporte pas la géolocalisation");
+    }
+}
+</script>
+</body>
+</html>

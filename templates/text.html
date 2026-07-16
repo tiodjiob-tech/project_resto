@@ -1,0 +1,386 @@
+ngrok http 8000
+172.20.10.5
+{% comment %} {% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard Animé</title>
+<link rel="stylesheet" href="{% static 'css/bordAdmin.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<!-- Partie CSS -->
+<style>
+/* RESET & BASE */
+
+</style>
+
+</head>
+<body>
+
+<div id="notification"></div>
+
+<div class="modal" id="confirm-modal">
+  <div class="modal-content">
+    <p id="modal-text">Êtes-vous sûr ?</p>
+    <button id="modal-yes">Oui</button>
+    <button id="modal-no">Non</button>
+  </div>
+</div>
+
+<div class="dashboard">
+  <aside class="sidebar">
+    <h2>Admin</h2>
+    <nav>
+      <ul>
+        <li><a href="#" class="active" onclick="showSection('dashboard', event)"><i class="fas fa-home"></i>Dashboard</a></li>
+        <li><a href="#" onclick="showSection('restaurants', event)"><i class="fas fa-utensils"></i>Restaurants</a></li>
+        <li><a href="#" onclick="showSection('users', event)"><i class="fas fa-users"></i>Utilisateurs</a></li>
+        <li><a href="#" onclick="showSection('comments', event)"><i class="fas fa-comments"></i>Commentaires</a></li>
+        <li><a href="#" onclick="showSection('chat', event)"><i class="fas fa-envelope"></i>Messagerie</a></li>
+        <li><a href="#" onclick="showSection('statistics', event)"><i class="fas fa-chart-bar"></i>Statistiques</a></li>
+        <li><a href="#" onclick="showSection('settings', event)"><i class="fas fa-cog"></i>Paramètres</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <section id="dashboard" class="section active">
+      <h1>Tableau de bord</h1>
+      <div class="stats">
+        <div class="stat-card"><i class="fas fa-utensils"></i><h3>Restaurants</h3><p id="restaurant-count">0</p></div>
+        <div class="stat-card"><i class="fas fa-users"></i><h3>Utilisateurs</h3><p id="user-count">0</p></div>
+        <div class="stat-card"><i class="fas fa-comment-alt"></i><h3>Commentaires signalés</h3><p id="reported-comments">0</p></div>
+      </div>
+    </section>
+
+    <section id="restaurants" class="section">
+      <h2>Restaurants</h2>
+      <input type="text" id="search-restaurant" placeholder="Rechercher un restaurant...">
+      <table>
+        <thead><tr><th>ID</th><th>Nom</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="restaurant-table"></tbody>
+      </table>
+    </section>
+
+    <section id="users" class="section">
+      <h2>Utilisateurs</h2>
+      <input type="text" id="search-user" placeholder="Rechercher un utilisateur...">
+      <table>
+        <thead><tr><th>ID</th><th>Nom</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="user-table"></tbody>
+      </table>
+    </section>
+
+    <section id="comments" class="section">
+      <h2>Commentaires</h2>
+      <input type="text" id="search-comment" placeholder="Rechercher un commentaire...">
+      <table>
+        <thead><tr><th>ID</th><th>Utilisateur</th><th>Restaurant</th><th>Commentaire</th><th>Signalé par</th><th>Actions</th></tr></thead>
+        <tbody id="comment-table"></tbody>
+      </table>
+    </section>
+
+    <section id="chat" class="section">
+  <h2>Messagerie</h2>
+  <div style="display:flex; gap:20px;">
+    <!-- Liste des utilisateurs -->
+    <div style="width:200px; background:#fff; padding:10px; border-radius:8px; max-height:300px; overflow-y:auto;" id="chat-users-list">
+      <h4>Utilisateurs</h4>
+      <ul id="user-chat-list" style="list-style:none; padding:0;"></ul>
+    </div>
+
+    <!-- Fenêtre de chat -->
+    <div style="flex:1; display:flex; flex-direction:column;">
+      <div id="chat-box" style="flex:1; overflow-y:auto; background:#fff; padding:10px; border-radius:8px; margin-bottom:10px;"></div>
+      <input type="text" id="chat-input" placeholder="Écrire un message...">
+      <button onclick="sendMessage()">Envoyer</button>
+    </div>
+  </div>
+</section>
+
+
+    <section id="statistics" class="section">
+      <h2>Statistiques simulées</h2>
+      <canvas id="statChart" width="400" height="200"></canvas>
+    </section>
+
+    <section id="settings" class="section">
+  <h2>Paramètres</h2>
+
+  <h3>Profil</h3>
+  <input type="text" id="setting-name" placeholder="Nom d'utilisateur">
+  <input type="text" id="setting-email" placeholder="Email">
+  <button onclick="saveProfile()"><i class="fas fa-save"></i> Enregistrer</button>
+
+  <h3>Mot de passe</h3>
+  <input type="password" id="setting-password" placeholder="Nouveau mot de passe">
+  <input type="password" id="setting-password-confirm" placeholder="Confirmer mot de passe">
+  <button onclick="changePassword()"><i class="fas fa-key"></i> Changer</button>
+
+  <h3>Thème</h3>
+  <select id="setting-theme" onchange="changeTheme()">
+    <option value="light">Clair</option>
+    <option value="dark">Sombre</option>
+  </select>
+</section>
+
+  </main>
+</div>
+
+<script>
+// === JS ===
+function showSection(id, event) {
+  // Désactiver toutes les sections
+  document.querySelectorAll('.section').forEach(s => {
+    s.classList.remove('active');
+    // forcer reflow pour animation
+    void s.offsetWidth;
+  });
+
+  // Activer la section choisie
+  let section = document.getElementById(id);
+  section.classList.add('active');
+
+  // Changement de l’onglet actif
+  document.querySelectorAll('.sidebar ul li a').forEach(a=>a.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+
+let restaurants=[{id:1,name:"Le Gourmet",status:"Actif"},{id:2,name:"Pizza Palace",status:"Bloqué"},{id:3,name:"Sushi Express",status:"Actif"}];
+let users=[{id:1,name:"Alice",status:"Actif"},{id:2,name:"Bob",status:"Bloqué"}];
+let comments=[{id:1,user:"Alice",restaurant:"Le Gourmet",text:"Très bon !",reportedBy:"Bob"},{id:2,user:"Bob",restaurant:"Pizza Palace",text:"Pas terrible",reportedBy:"Alice"}];
+
+function displayRestaurants(list){
+  document.getElementById('restaurant-table').innerHTML="";
+  list.forEach(r=>{
+    let row=document.createElement('tr');
+    row.innerHTML=`<td>${r.id}</td><td>${r.name}</td><td>${r.status}</td>
+      <td>
+        <button class="toggle" onclick="confirmAction('toggleRestaurant',${r.id})"><i class="fas fa-ban"></i></button>
+        <button class="delete" onclick="confirmAction('deleteRestaurant',${r.id})"><i class="fas fa-trash"></i></button>
+        <button class="boost" onclick="boostRestaurant(${r.id},this)"><i class="fas fa-rocket"></i></button>
+      </td>`;
+    document.getElementById('restaurant-table').appendChild(row);
+  });
+  document.getElementById('restaurant-count').innerText = restaurants.length;
+}
+
+function displayUsers(list){
+  document.getElementById('user-table').innerHTML="";
+  list.forEach(u=>{
+    let row=document.createElement('tr');
+    row.innerHTML=`<td>${u.id}</td><td>${u.name}</td><td>${u.status}</td>
+      <td>
+        <button class="toggle" onclick="confirmAction('toggleUser',${u.id})"><i class="fas fa-ban"></i></button>
+        <button class="delete" onclick="confirmAction('deleteUser',${u.id})"><i class="fas fa-trash"></i></button>
+      </td>`;
+    document.getElementById('user-table').appendChild(row);
+  });
+  document.getElementById('user-count').innerText = users.length;
+}
+
+function displayComments(list){
+  document.getElementById('comment-table').innerHTML="";
+  list.forEach(c=>{
+    let row=document.createElement('tr');
+    row.innerHTML=`<td>${c.id}</td><td>${c.user}</td><td>${c.restaurant}</td><td>${c.text}</td><td>${c.reportedBy||'-'}</td>
+      <td><button class="delete" onclick="confirmAction('deleteComment',${c.id})"><i class="fas fa-trash"></i></button></td>`;
+    document.getElementById('comment-table').appendChild(row);
+  });
+  document.getElementById('reported-comments').innerText = comments.filter(c=>c.reportedBy).length;
+}
+
+// Actions
+function toggleRestaurant(id){ let r=restaurants.find(r=>r.id===id); r.status=r.status==="Actif"?"Bloqué":"Actif"; displayRestaurants(restaurants); showNotification("Restaurant mis à jour"); updateChart(); }
+function deleteRestaurant(id){ restaurants=restaurants.filter(r=>r.id!==id); displayRestaurants(restaurants); showNotification("Restaurant supprimé"); updateChart(); }
+
+// Boost avec confettis
+function boostRestaurant(id,btn){ 
+  showNotification("Restaurant boosté !");
+  for(let i=0;i<20;i++){
+    let conf=document.createElement('div'); conf.className='confetti';
+    conf.style.left=Math.random()*btn.offsetWidth+'px';
+    conf.style.background=`hsl(${Math.random()*360}, 70%, 50%)`;
+    btn.appendChild(conf);
+    setTimeout(()=>conf.remove(),1000);
+  }
+}
+
+// Users & Comments
+function toggleUser(id){ let u=users.find(u=>u.id===id); u.status=u.status==="Actif"?"Bloqué":"Actif"; displayUsers(users); showNotification("Utilisateur mis à jour"); updateChart();}
+function deleteUser(id){ users=users.filter(u=>u.id!==id); displayUsers(users); showNotification("Utilisateur supprimé"); updateChart();}
+function deleteComment(id){ comments=comments.filter(c=>c.id!==id); displayComments(comments); showNotification("Commentaire supprimé"); updateChart();}
+
+// Confirmation modal
+let currentAction=null,currentId=null;
+function confirmAction(action,id){ currentAction=action; currentId=id; document.getElementById('confirm-modal').style.display='flex'; }
+document.getElementById('modal-yes').onclick=function(){
+  if(currentAction==="toggleRestaurant") toggleRestaurant(currentId);
+  else if(currentAction==="deleteRestaurant") deleteRestaurant(currentId);
+  else if(currentAction==="toggleUser") toggleUser(currentId);
+  else if(currentAction==="deleteUser") deleteUser(currentId);
+  else if(currentAction==="deleteComment") deleteComment(currentId);
+  document.getElementById('confirm-modal').style.display='none';
+}
+document.getElementById('modal-no').onclick=function(){document.getElementById('confirm-modal').style.display='none';}
+
+// Notifications
+function showNotification(text){ let n=document.getElementById('notification'); n.innerText=text; n.style.display='block'; setTimeout(()=>n.style.display='none',2000); }
+
+// Chat
+// Données simulées des conversations
+let chatData = {
+  1: [ {sender:"user", text:"Bonjour Admin !"}, {sender:"admin", text:"Bonjour Alice, comment puis-je vous aider ?"} ],
+  2: [ {sender:"user", text:"J'ai un problème avec mon restaurant."} ]
+};
+
+let currentChatUserId = null;
+
+// Afficher la liste des utilisateurs pour le chat
+function displayChatUsers() {
+  let list = document.getElementById('user-chat-list');
+  list.innerHTML = "";
+  users.forEach(u => {
+    let li = document.createElement('li');
+    li.textContent = u.name;
+    li.style.cursor = "pointer";
+    li.style.padding = "5px";
+    li.style.borderBottom = "1px solid #eee";
+    li.onclick = () => openChat(u.id);
+    list.appendChild(li);
+  });
+}
+
+// Ouvrir la conversation d'un utilisateur
+function openChat(userId) {
+  currentChatUserId = userId;
+  displayChatMessages();
+}
+
+// Afficher les messages de la conversation courante
+function displayChatMessages() {
+  chatBox.innerHTML = "";
+  if(currentChatUserId === null) return;
+  let messages = chatData[currentChatUserId] || [];
+  messages.forEach(m => addMessage(m.text, m.sender, false));
+  scrollChat();
+}
+
+// Ajouter message dans le chat
+function addMessage(text, sender="user", save=true) {
+  if(currentChatUserId === null && sender==="admin") return;
+  let msg = document.createElement('div');
+  msg.classList.add('chat-message', sender==="admin" ? "chat-admin" : "chat-user");
+  msg.textContent = (sender==="admin" ? "Admin: " : "Utilisateur: ") + text;
+  chatBox.appendChild(msg);
+  scrollChat();
+
+  if(save && currentChatUserId !== null) {
+    if(!chatData[currentChatUserId]) chatData[currentChatUserId] = [];
+    chatData[currentChatUserId].push({sender, text});
+  }
+}
+
+// Envoyer un message de l'admin
+function sendMessage() {
+  let text = chatInput.value.trim();
+  if(text === "" || currentChatUserId === null) return;
+  addMessage(text, "admin");
+  chatInput.value = "";
+}
+
+// Simuler un message utilisateur toutes les 10s
+setInterval(()=>{
+  if(users.length === 0) return;
+  let randomUser = users[Math.floor(Math.random()*users.length)];
+  if(!chatData[randomUser.id]) chatData[randomUser.id] = [];
+  let simulatedMsg = "Message simulé de " + randomUser.name;
+  chatData[randomUser.id].push({sender:"user", text:simulatedMsg});
+  if(currentChatUserId === randomUser.id) addMessage(simulatedMsg, "user", false);
+}, 10000);
+
+// Initialisation
+displayChatUsers();
+
+
+// Chart
+let ctx=document.getElementById('statChart').getContext('2d');
+let statChart=new Chart(ctx,{type:'bar',data:{labels:['Restaurants','Users','Commentaires signalés'], datasets:[{label:'Statistiques',data:[restaurants.length,users.length,comments.filter(c=>c.reportedBy).length],backgroundColor:['#4f46e5','#f59e0b','#10b981']}]},options:{responsive:true,plugins:{legend:{display:false}}}});
+function updateChart(){ statChart.data.datasets[0].data=[restaurants.length,users.length,comments.filter(c=>c.reportedBy).length]; statChart.update(); }
+
+// Initial render
+displayRestaurants(restaurants); displayUsers(users); displayComments(comments);
+
+function saveProfile(){
+  let name=document.getElementById('setting-name').value;
+  let email=document.getElementById('setting-email').value;
+  if(!name || !email){ showNotification("Veuillez remplir tous les champs"); return; }
+  showNotification("Profil mis à jour !");
+}
+
+function changePassword(){
+  let pw=document.getElementById('setting-password').value;
+  let pwc=document.getElementById('setting-password-confirm').value;
+  if(!pw || !pwc){ showNotification("Veuillez remplir tous les champs"); return; }
+  if(pw!==pwc){ showNotification("Les mots de passe ne correspondent pas"); return; }
+  showNotification("Mot de passe changé !");
+}
+
+function changeTheme(){
+  let theme=document.getElementById('setting-theme').value;
+  if(theme==='dark'){ document.body.style.background="#111"; document.body.style.color="#eee"; }
+  else { document.body.style.background="#f4f6f8"; document.body.style.color="#333"; }
+  showNotification("Thème appliqué : "+theme);
+}
+let chatBox = document.getElementById('chat-box');
+let chatInput = document.getElementById('chat-input');
+
+// Fonction pour envoyer un message de l'admin
+function sendMessage() {
+  if(chatInput.value.trim() === "") return;
+  addMessage(chatInput.value, "admin");
+  chatInput.value = "";
+  scrollChat();
+}
+
+// Ajouter message dans le chat
+function addMessage(text, sender="user") {
+  let msg = document.createElement('div');
+  msg.classList.add('chat-message');
+  msg.classList.add(sender==="admin" ? "chat-admin" : "chat-user");
+  msg.textContent = (sender==="admin" ? "Admin: " : "Utilisateur: ") + text;
+  chatBox.appendChild(msg);
+  scrollChat();
+  // Notification si chat non actif
+  if(document.getElementById('chat').classList.contains('active') === false && sender==="user") {
+    msg.classList.add('new-message');
+  }
+}
+
+// Faire défiler le chat vers le bas
+function scrollChat() {
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// Simulation de messages entrants
+let simulatedMessages = [
+  "Bonjour, j'ai un problème avec mon compte.",
+  "Mon restaurant n'apparaît pas.",
+  "Je veux supprimer un commentaire signalé.",
+  "Pouvez-vous booster mon restaurant ?"
+];
+
+// Envoyer un message simulé aléatoire toutes les 10-15s
+setInterval(()=>{
+  let randomMsg = simulatedMessages[Math.floor(Math.random()*simulatedMessages.length)];
+  addMessage(randomMsg, "user");
+}, 38000);
+
+</script>
+
+</body>
+</html> {% endcomment %}

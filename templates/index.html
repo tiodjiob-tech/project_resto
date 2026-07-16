@@ -1,0 +1,444 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food wars - Reservez maintenant</title>
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+    
+
+</head>
+<body>
+    <header>
+        <div id="entete1">
+           <a href="{% url 'InscriptionRestaurant' %}"> <p><i class="fa-solid fa-store"></i> INSCRIRE MON RESTAURANT</p></a><p style="color: #e5dedc;"> | </p><p>AIDE</p>
+        </div>
+        <div id="entete2">
+            <div id="ent1">
+                <h3>FOOD WARS <i class="fas fa-utensils"></i></h3>
+            </div>
+            <form style="margin-top: 15px" id="form" action="#" method="">
+                   <div id="recherche1">
+                    <div id="p1">
+                        <i class="fas  fa-map-marker-alt"></i>
+                        <input type="text" name="local1" id="inp3" class="inp" value="" placeholder="ville">
+                    </div>
+                    <div id="p2">
+                        <i class="fas  fa-search"></i>
+                        <input type="text" name="local1" id="inp4" class="inp" placeholder="Cuisine, Nom du restaurant">
+                    </div>
+                    <div id="p3"><button>RECHERCHE</button></div>
+                    </div>
+                </form>
+                {% if request.session.user_id %}
+                
+                <div id="ent2">
+                <div class="et"><a href="{% url 'bordusers' %}"><i id="et" class="fas fa-user-circle" ></i></a></div>
+                <a href="{% url 'deconnexionduuser' %}"><button id="btn"><i class="fas fa-user-circle" ></i> DECONNEXION</button></a></div>
+                  {% else %}
+            <div id="ent2">
+                <button id="bnn" style="color:#000;"><i class="fas fas fa-mobile-alt" ></i> TELECHARGER L'APPLICATION</button>
+                
+                <a href="{% url 'connexionUser' %}"><button id="btn"><i class="fas fa-user-circle" ></i> CONNEXION</button></a>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+    <div id="container">
+        <div id="cont1">
+            <div id="con1">
+                <h1>
+                    Decouvrez et reservez le meilleur restaurant 
+                </h1>
+                    <form action="{% url 'recherche' %}" method="GET">
+                    <div id="recherche1">
+                        <div id="p1">
+                            <i class="fas  fa-map-marker-alt"></i>
+                            <input type="text" name="ville" id="inp1" class="inp" value="" placeholder=" ville">
+                            <ul id="suggestions-ville"></ul>
+                        </div>
+                        
+                        <div id="p2">
+                            <i class="fas  fa-search"></i>
+                            <input type="text" name="resto" id="inp2" class="inp" placeholder="Nom du restaurant">
+                            <ul id="suggestions-resto"></ul>
+                        </div>
+                        <div id="p3"><button>RECHERCHE</button></div>
+                    </div>
+                    </form>
+            </div>
+            <div id="con2">
+                <img src="{% static 'images\R3.png' %}" alt="hamberger" width="500px" height="290px"  >
+            </div>
+
+        </div>
+    </div>
+    <div id="content">
+        <div id="im0" style=" background-image: url({% static 'img/2.png' %})"  >
+            <div id="them">
+            <h2>FOOD WARS  <i class="fas fa-utensils"></i> SUMMER</h2>
+            <button id="p4">Reservez avec -50% !</button>
+            </div>
+
+        </div>
+        <div  id="cont2">
+            <div  id="title" >
+                <h2>  Nos meilleures offres </h2> 
+            </div>
+            <div class="defi">
+        <button id="btnl" onclick="scrollC('left')"><i class="fas   fa-angle-left"></i></button>
+        <div id="con3"> 
+            <a href="" style="color: #fff;"><div id="cart" style=" background-image: url({% static 'img/3.jpg' %})" class="card0"><div id="text"><h3>Jusqu'a 50% de reduction</h3><p>Triez par promos et offres speciales</p><a id="voir1" href="">VOIR PLUS <i class="fas  fas fa-angle-right"></i></a></div></div></a>
+        {% for resto in rest %} <div id="cart" onclick="window.location.href='{% url 'presentationRestaurant' resto.id %}'" class="card"><div class="im" style=" background-image: url({{ resto.profil.url }})" ><div onclick="event.stopPropagation(); window.location.href='{% url 'Favoris' resto.id %}'"  class="like">{% if resto.id in favori %}<i style="color: red;" class="fas fa-heart"></i>{% else %}<i class="far fa-heart"></i>{% endif %}</div></div><div class="descrip"><div class="ent-ca"><p>Italien</p> <b><i class="fas fa-utensils"></i> {{ resto.moyenne_note |floatformat:1 }}</b></div> 
+            <h4>{{ resto.nom }}</h4> 
+            <p><i class="fas fas fa-map-marked-alt"></i> {{ resto.adresse }}</p>
+            <p> <i class="fas fas fa-money-bill-wave"></i> Prix moyen: {{ resto.addition_moyen }} FCFA</p>
+            <button class="reduc">Jusqu'a -{{ resto.reduction }}%</button></div>
+        </div>
+        {% endfor %}
+
+
+        <a href=""><div id="cart" class="card" ><div class="im" style=" background-image: url({% static 'img/5.jpg' %})" ></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le FAST FOOD</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+        
+    <a href=""><div id="cart" class="card"><div class="im" ></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le FAST FOOD</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+
+    <a href=""><div id="cart" class="card"><div class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le FAST FOOD</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+    
+
+    <a href=""><div id="cart" class="card"><div class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le FAST FOOD</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+    <a href=""><div id="cart" class="card"><div class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le FAST FOOD</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+    <a href=""><div id="cart" class="card"><div class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le FAST FOOD</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+</div> 
+<button id="btnr" onclick="scrollC('right')"><i class="fas   fa-angle-right"></i></button>
+</div>
+</div>
+<div id="cont3">
+            <div id="title">
+                <h2>  Nos suggestions pour vous </h2> 
+            </div>
+            <div class="defi">
+            <button id="btnl" onclick="scrollC0('left')"><i class="fas   fa-angle-left"></i></button>
+        <div id="con4"> 
+            
+        {% for resto in restos %} <a href="{% url 'presentationRestaurant' resto.id %}"><div id="cart" class="card"><div class="im" style=" background-image: url({{ resto.profil.url }})" ><div onclick="event.stopPropagation(); window.location.href='{% url 'Favoris' resto.id %}'"  class="like">{% if resto.id in favori %}<i style="color: red;" class="fas fa-heart"></i>{% else %}<i class="far fa-heart"></i>{% endif %}</div></div><div class="descrip"><div class="ent-ca"><p>Italien</p> <b><i class="fas fa-utensils"></i> {{ resto.moyenne_note |floatformat:1 }}</b></div> 
+            <h4>{{ resto.nom }}</h4> 
+            <p><i class="fas fas fa-map-marked-alt"></i> {{ resto.adresse }}</p>
+            <p> <i class="fas fas fa-money-bill-wave"></i> Prix moyen: {{ resto.addition_moyen }} FCFA</p>
+            <button class="reduc">Jusqu'a -{{ resto.reduction }}%</button></div>
+        </div></a>
+        {% endfor %}
+        <a href=""><div id="cart1" class="card"><div style=" background-image: url({% static 'img/2025_08_19_23_40_IMG_6197.JPEG' %})" class="im"></div><div class="descrip"><div class="ent-ca"><p>Francaise </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3000 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+        <a href=""><div id="cart1" class="card"><div style=" background-image: url({% static 'img/2025_08_20_00_42_IMG_6234.JPEG' %})"  class="im"></div><div class="descrip"><div class="ent-ca"><p>Francaise </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+        
+    <a href=""><div id="cart1" class="card"><div style="background-image: url(../Project_resto/img/5.JPG);" class="im"></div><div class="descrip"><div class="ent-ca"><p>Francaise </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+
+    <a href=""><div id="cart1" class="card"><div style="background-image: url(../Project_resto/img/5.JPG);" class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+    
+
+    <a href=""><div id="cart1" class="card"><div style="background-image: url(../Project_resto/img/5.JPG);" class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+    <a href=""><div id="cart1" class="card"><div style="background-image: url(../Project_resto/img/5.JPG);" class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+    <a href=""><div id="cart1" class="card"><div  style="background-image: url(../Project_resto/img/5.JPG);" class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+</div>
+ <button id="btnr" onclick="scrollC0('right')"><i class="fas   fa-angle-right"></i></button>
+</div>
+    </div>
+
+    <div id="im1" >
+            <div id="them">
+            <h2>Decouvrez le top 10 de {% if user.adresse  %}   {{ user.adresse }}  {% else %}Douala {% endif %}  </h2>
+            <a id="voir2" href="{% url 'top10' %}">VOIR PLUS <i class="fas  fas fa-angle-right"></i></a>
+            </div>
+            <div style=" background-image: url({% static 'img/21.jpeg' %})" id="img0">
+
+            </div>
+
+        </div>
+        <div id="cont3">
+            <div id="title">
+                <h2>  Votre envie du moment ? </h2> 
+            </div>
+                <div class="defi">
+        <button id="btnl1" onclick="scrollC1('left')"><i class="fas   fa-angle-left"></i></button>
+        <div id="con5"> 
+                
+    
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/6.jpeg' %})" class="im0"></div>
+            <h4>Francais</h4>                                                                           
+    </div></a>
+    
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/7.jpeg' %})" class="im0"></div>
+            <h4>Asiatique</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/8.jpeg' %})" class="im0"></div>
+            <h4>Italien</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/9.jpeg' %})" class="im0"></div>
+            <h4>Japonais</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/10.jpeg' %})" class="im0"></div>
+            <h4>Oriental</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/11.jpeg' %})" class="im0"></div>
+            <h4>Mediterraneen</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/12.jpeg' %})" class="im0"></div>
+            <h4>Coreen</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/13.jpeg' %})" class="im0"></div>
+            <h4>Fusion</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/14.jpeg' %})" class="im0"></div>
+            <h4>Thailandais</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/15.jpeg' %})" class="im0"></div>
+            <h4>Latino</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/16.jpeg' %})" class="im0"></div>
+            <h4>Vietnamien</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/17.jpeg' %})" class="im0"></div>
+            <h4>Libanais</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/18.jpeg' %})" class="im0"></div>
+            <h4>Indien</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/19.jpeg' %})" class="im0"></div>
+            <h4>Chinois</h4>                                                                           
+    </div></a>
+
+            <a href=""><div id="cart2" ><div style=" background-image: url({% static 'img/20.jpeg' %})" class="im0"></div>
+            <h4>Cuisine local</h4>                                                                           
+    </div></a>
+</div>
+ <button id="btnr1" onclick="scrollC1('right')"><i class="fas   fa-angle-right"></i></button>
+</div>
+    </div>
+    <div id="cont2">
+            <div id="title">
+                <h2>  Nos Nouveaux restaurants </h2> 
+            </div>
+            <div class="defi">
+            <button id="btnl" onclick="scrollC2('left')"><i class="fas   fa-angle-left"></i></button>
+        <div id="con6"> 
+            
+        {% for resto in restau %} <a href="{% url 'presentationRestaurant' resto.id %}"><div id="cart" class="card"><div class="im" style=" background-image: url({{ resto.profil.url }})" ><div onclick="event.stopPropagation(); window.location.href='{% url 'Favoris' resto.id %}'"  class="like">{% if resto.id in favori %}<i style="color: red;" class="fas fa-heart"></i>{% else %}<i class="far fa-heart"></i>{% endif %}</div></div><div class="descrip"><div class="ent-ca"><p>Italien</p> <b><i class="fas fa-utensils"></i> {{ resto.moyenne_note |floatformat:1 }}</b></div> 
+            <h4>{{ resto.nom }}</h4> 
+            <p><i class="fas fas fa-map-marked-alt"></i> {{ resto.adresse }}</p>
+            <p> <i class="fas fas fa-money-bill-wave"></i> Prix moyen: {{ resto.addition_moyen }} FCFA</p>
+            <button class="reduc">Jusqu'a -{{ resto.reduction }}%</button></div>
+        </div></a>
+        {% endfor %}
+        <a href=""><div id="cart1" class="card"><div style=" background-image: url({% static 'img/2025_08_19_23_40_IMG_6197.JPEG' %})" class="im"></div><div class="descrip"><div class="ent-ca"><p>Francaise </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3000 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+        <a href=""><div id="cart1" class="card"><div style=" background-image: url({% static 'img/2025_08_20_00_42_IMG_6234.JPEG' %})"  class="im"></div><div class="descrip"><div class="ent-ca"><p>Francaise </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+        
+    <a href=""><div id="cart1" class="card"><div style="background-image: url(../Project_resto/img/5.JPG);" class="im"></div><div class="descrip"><div class="ent-ca"><p>Francaise </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+
+    <a href=""><div id="cart1" class="card"><div style="background-image: url(../Project_resto/img/5.JPG);" class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+    <a href=""><div id="cart1" class="card"><div style="background-image: url(../Project_resto/img/5.JPG);" class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+    <a href=""><div id="cart1" class="card"><div style="background-image: url(../Project_resto/img/5.JPG);" class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+    <a href=""><div id="cart1" class="card"><div style="background-image: url(../Project_resto/img/5.JPG);" class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+    <a href=""><div id="cart1" class="card"><div  style="background-image: url(../Project_resto/img/5.JPG);" class="im"></div><div class="descrip"><div class="ent-ca"><p>Italien </p> <b><i class="fas fa-utensils"></i> 9.5</b></div>
+            <h4>Le KMC</h4>
+            <p><i class="fas  fas fa-map-marked-alt"></i> Bonamoussadi, Douala</p>
+            <p> <i class="fas  fas fa-money-bill-wave"></i> Prix moyen: 3500 FCFA</p>
+            <button class="reduc">Jusqu'a -25%</button>
+        </div>                                                                                                                                                            
+    </div></a>
+
+</div>
+ <button id="btnr" onclick="scrollC2('right')"><i class="fas   fa-angle-right"></i></button>
+</div>
+    </div>
+
+    
+        </div>
+        <div id="cont3">
+            <div id="title">
+                <h2>  Comment ca marche ?  </h2> 
+            </div>
+            <div id="con8">
+                <div id="cart3"><div id="icone"><i class="fa fa-tags"></i></div><div id="text1"><h3>Avantages exclusifs</h3><p> des promotions sur de grand nombre de restaurants et bien d'autres avantages </p></div></div>
+                <div id="cart3"><div id="icone"><i class="fas fa-medal"></i></div><div id="text1"><h3>Meilleur choix</h3><p>Une selection hors pair de restaurant pour chacune de vos envie</p></div></div>
+                <div id="cart3"><div id="icone"><i class="fas fa-star"></i></div><div id="text1"><h3>Avis utilisateurs</h3><p>Des recommandations et avis d'une puissante <br>communaute </p></div></div>
+                <div id="cart3"><div id="icone"><i class="fas fa-calendar-alt"></i></div><div id="text1"><h3>Reservation facile</h3><p> immediate , gratuite et partout ou vous etes. <br> 24h/24 7j/7 </p></div></div>
+            </div>
+        </div>
+        <div id="cont3">
+            <div id="title">
+                <h2>  Etes-vous un restaurateur ?  </h2> 
+            </div>
+            <div id="con7">
+                <div id="img1" style=" background-image: url({% static 'img/23.jpeg' %})"  ></div>
+                <div id="text2">
+                    <b>Inscrivez votre restaurant</b>
+                    <p>Donnez-nous plus de details et nous vous contacterons le plus rapidement  possible</p>
+                    <a href="{% url 'InscriptionRestaurant' %}"> <button id="bnn">VOIR PLUS D'INFORMATION</button></a><br><br>
+                    <b>Deja client </b>
+                    <p>Connectez-vous a FOOD WARD Manager et contactez-nous avec le Chat</p>
+                    <a href="{% url 'ConnexionRestaurant' %}"> <button id="bnn">CONNECTEZ-VOUS A FOOD WARD MANAGER</button></a>
+                </div>
+            </div>
+        </div>
+        <footer>
+            <p><i class="far fa-copyright"></i> 2026 FOOD WARD TOUS DROITS RESERVES</p><p>Contactez-nous sur <i class="fab fa-facebook"></i> <i class="fab fa-instagram"></i> <i class="fab fa-youtube"></i> <i class="fab fa-twitter"></i></p>
+        </footer>
+
+<script src="{% static 'js/index.js' %}"></script>
+</body>
+</html>

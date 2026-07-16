@@ -1,0 +1,90 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion</title>
+    <link rel="stylesheet" href="{% static 'css/form3.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+    <script src="https://kit.fontawesome.com/19d7bf71c9.js" crossorigin="anonymous"></script>
+
+
+</head>
+<body>
+  <div class="container">
+    <div class="content">
+        <div class="logo">
+            <h2 style="color: #00665a;">Food Wars <i class="fas fa-utensils"></i></h2>
+        </div>
+        <div class="image"></div>
+        <div class="text">
+            Inscrivez-vous gratuitement et <br> profitez d'une offre avantageuse dès aujourd'hui !
+        </div>
+
+
+    </div>
+
+    <form id="form" method="POST" action="{% url 'connexionbordresto' %} ">
+        {% csrf_token %}
+        <div class="social">
+            <div class="title">Commencer</div>
+            <div class="question">
+               Vous avez déjà un compte ? <br/> 
+                <span>Se connecter</span>
+            </div>
+            <div class="btn">
+                <div class="btn-1">
+                    <a style="text-decoration: none;color: #000" href="{% url 'InscriptionRestaurant' %}">
+                        <img src="{% static 'images/google.svg' %}"/>
+                        S'inscrire
+                    </a>
+                    
+                </div>
+                <div class="btn-2">
+                    <img src="{% static 'images/apple.svg' %}"/>
+                    S'inscrire
+                </div>
+            </div>
+            <div class="or">Ou</div>
+        </div>
+        {% if message %}
+        <div class="messages">
+                <div class="message {{ message.tags }}">{{ message }}</div>
+        </div>
+        {% endif %}
+        
+        <form  method="POST" action="{% url 'connexionbordresto' %} ">
+        {% csrf_token %}
+        <div>
+            <label for="email">Email</label>
+            <i class="fa-solid fa-envelope"></i>
+            <input type="email" name="emailc" id="email"placeholder="abcd@exemple.com"/>
+            <i class="fa-solid fa-circle-exclamation failure-icon"></i>
+            <i class="fa-solid fa-circle-check success-icon"></i>
+            <div class="error"></div>
+        </div>
+        <div> 
+            <label for="password">Mot de passe</label>
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" name="mdpc" id="password" placeholder="Mot de passe ici"/>
+            <i class="fa-solid fa-circle-exclamation failure-icon"></i>
+            <i class="fa-solid fa-circle-check success-icon"></i>
+            <div class="error"></div>
+        </div>
+
+        <a href="{% url 'connexionbordresto' %}"><button type="submit" id="submit">Connexion</button></a>
+    </form>
+    </form>
+
+  </div>  
+</body>
+<script src="{% static 'js/form3.js' %}"></script>
+</html>

@@ -1,0 +1,254 @@
+{% load static %}
+{% load pwa %}
+{% load custom_tags %}
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendrier & Réservations - Restaurant Manager</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard-style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard-calendar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tableaubord.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+</head>
+<body>
+
+   <div class="popup-overlay" id="popup">
+    <div class="popup-box">
+      <p>Voulez-vous vous déconnecter ?</p>
+      <div class="popup-actions">
+        <button onclick="window.location.href='{% url 'deconnexionduresto' %}'" id="confirmLogout">Oui</button>
+        <button id="cancelLogout">Annuler</button>
+      </div>
+    </div>
+  </div>
+    <div id="controler">
+            <div id="entcontroler">
+                <div id="profil">
+                    <h4>B</h4>
+                    <i class="fas fa-plus"></i>
+                </div>
+                <div id="book0">
+                    <button id="entbook0">
+                        <i id="j" class="fas fa-book-open"></i>
+                        <i id="i" class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div id="connect">
+                    <button id="entconnect">
+                        <i class="fas fas fa-door-open"></i>
+                        <i class="fas fa-walking"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="control">
+                <div class="control" id="chercher">
+                    <a href="{% url 'bordaccuiel' %}"> <i class="fas fa-home"></i></a>
+                </div>
+                <div class="control" id="notification">
+                    <a href="{% url 'bordnotif' %}"><i class="fas fa-bell" data-count="N"></i><span>N</span> </a>
+                </div>
+                <div  class="control" id="menu">
+                    <a href="{% url 'bordmenu' %}"> <i class="fas fa-book-open"></i></a>
+                </div>
+                <div style="color: #fff; border-left: #fff solid 3px; font-size: 25px;"  class="control">
+                    <a href="{% url 'bordcalendar' %}"> <i class="far fa-calendar-alt"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'borduserf' %}"> <i class="fas fa-user-friends"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordmodif' %}"> <i class="fas fa-bullhorn"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordbost' %}"><i class="fas fa-rocket"></i> </a>
+                </div>
+            </div>
+        </div>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h2>Gestion du Calendrier, des Réservations  Manuelles et des Horaires             
+ </h2>               
+                
+    <div class="status-badge {{ status }}">
+
+    {% if status == "ouvert" %}
+        <i class="fa-solid fa-circle-check"></i>Vous êtes ouvert maintenant
+    {% else %}
+        <i class="fa-solid fa-circle-xmark"></i>Vous êtes fermé actuellement
+    {% endif %}
+
+</div>
+
+        </header>
+
+        <section class="section-container calendar-area">
+            <h3>Calendrier des Réservations</h3>
+            <div class="calendar-header">
+                <button id="prev-month"> &lt; Précédent</button>
+                <h4 id="current-month-year">Mois Année</h4>
+                <button id="next-month">Suivant &gt; </button>
+            </div>
+            <div class="calendar-grid">
+                <div class="day-name">Lun</div>
+                <div class="day-name">Mar</div>
+                <div class="day-name">Mer</div>
+                <div class="day-name">Jeu</div>
+                <div class="day-name">Ven</div>
+                <div class="day-name">Sam</div>
+                <div class="day-name">Dim</div>
+                <div id="calendar-days" class="full-width-grid"></div> 
+            </div>
+        </section>
+
+        <section class="section-container reservation-form-area">
+            <h3>Faire une Réservation (Manuelle)</h3>
+            {% if message %}
+            {% if status == "success" %}
+                <div style="color: green;" class="alert alert-success">{{ message }}. Le nombre de place restant est de {{places_restantes}}.</div>
+            {% elif status == "error" %}
+                <div style="color: red;" class="alert alert-danger">{{ message }}. Le nombre de place restant est de {{places_restantes}}.</div>
+            {% endif %}
+            {% endif %}
+            <form id="manual-reservation-form" class="simple-form" method="post" action="{% url 'manuel_reservation' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="res-client-name">Nom du Client :</label>
+                    <input type="text" name="noms" id="res-client-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="res-date">Date :</label>
+                    <input type="date" name="date" id="res-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="res-time">Heure :</label>
+                    <input type="time" name="heure" id="res-time" required>
+                </div>
+                <div class="form-group">
+                    <label for="res-people">Nb. Personnes :</label>
+                    <input type="number" name="personnes" id="res-people" min="1" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Enregistrer la Réservation</button>
+            </form>
+        </section>
+
+        {% comment %} <section class="section-container schedule-area">
+            <h3>Définir les Horaires et Jours Ouvrables</h3>
+            <form id="schedule-form">
+                <div id="schedule-entries">
+                    </div>
+                <button  class="btn btn-save-schedule">Enregistrer les Horaires</button>
+            </form>
+        </section> {% endcomment %}
+
+<div class="schedule-container">
+
+    <h2><i class="fa-solid fa-clock"></i> Définir les Horaires et Jours Ouvrables</h2>
+
+    <form method="POST" action="{% url 'gestion_horaires' %}">
+        {% csrf_token %}
+
+        {% for jour in jours %}
+        {% with h=horaires|get_item:jour %}
+
+        <div class="day-row">
+
+            <!-- JOUR -->
+            <div class="day-info">
+                <input type="checkbox" name="{{ jour }}_ouvert"
+                {% if h and h.ouvert %}checked{% endif %}>
+
+                <span class="day-name">
+                    <i class="fa-solid fa-calendar-day"></i>
+                    {{ jour|title }}
+                </span>
+            </div>
+
+            <!-- MATIN -->
+            <div class="time-block">
+                <div class="label">
+                    <i class="fa-solid fa-sun"></i> Matin
+                </div>
+
+                <input type="time" name="{{ jour }}_om"
+                value="{{ h.ouverture_matin|date:"H:i"|default:'' }}">
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+                <input type="time" name="{{ jour }}_fm"
+                value="{{ h.fermeture_matin|date:"H:i"|default:'' }}">
+            </div>
+
+            <!-- SOIR -->
+            <div class="time-block">
+                <div class="label">
+                    <i class="fa-solid fa-moon"></i> Soir
+                </div>
+
+                <input type="time" name="{{ jour }}_os"
+                value="{{ h.ouverture_soir|date:"H:i"|default:'' }}">
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+                <input type="time" name="{{ jour }}_fs"
+                value="{{ h.fermeture_soir|date:"H:i"|default:'' }}">
+            </div>
+
+        </div>
+
+        {% endwith %}
+        {% endfor %}
+
+        <button class="save-btn">
+            <i class="fa-solid fa-floppy-disk"></i>
+            Enregistrer les horaires
+        </button>
+
+    </form>
+
+</div>
+    </main>
+<style>
+   .status-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 18px;
+    border-radius:30px;
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:20px;
+    color:white;
+}
+
+/* OUVERT */
+.status-badge.ouvert{
+    background:linear-gradient(135deg,#28a745,#5cd65c);
+    box-shadow:0 5px 15px rgba(40,167,69,0.4);
+}
+
+/* FERME */
+.status-badge.ferme{
+    background:linear-gradient(135deg,#e74c3c,#ff6b6b);
+    box-shadow:0 5px 15px rgba(231,76,60,0.4);
+}
+
+.status-badge.ouvert{
+    animation:pulseGreen 2s infinite;
+}
+
+@keyframes pulseGreen{
+    0%{box-shadow:0 0 0 0 rgba(40,167,69,0.6)}
+    70%{box-shadow:0 0 0 12px rgba(40,167,69,0)}
+    100%{box-shadow:0 0 0 0 rgba(40,167,69,0)}
+}
+</style>
+    <script src="{% static 'js/calendar-schedule-script.js' %}"></script>
+</body>
+</html>

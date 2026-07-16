@@ -1,0 +1,203 @@
+body{
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+*{
+    transition: all 0.5s ease;
+}
+@keyframes animb{
+    0%{
+        background-position: 0% 50%;
+    }
+    20%{
+        background-position: 25% 50%;
+    }
+    40%{
+        background-position: 50% 50%;
+    }
+    60%{
+        background-position: 75% 50%;
+    }
+    80%{
+        background-position: 90% 50%;
+    }
+    100%{
+        background-position: 0% 50%;
+    }
+}
+#body{
+    margin: 0;
+    width: 100%;
+    height: 100vh;
+    background: linear-gradient(135deg,#00556b, #000000);
+    background-size: 400% 400%;
+    will-change: background-position;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: animb 20s ease infinite;
+    z-index: -1000;
+}
+#container{
+    display: flex;
+    border-radius: 10px;
+    background-color: #fff;
+    height: 500px;
+    overflow: hidden;
+    width: 750px;
+    z-index: 1000;
+}
+#cont1{
+    background-image: url(../img/0.png);
+    background-position: left;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    padding: 20PX;
+    border-radius: 10PX;
+    width: 600px;
+}
+#c{
+    width: 300px;
+}
+H1{
+    font-size: 38PX;
+}
+#c p{
+     font-size: 25px;
+}
+#cont2,#cont3{
+    
+    transition: all 0.8s ease;
+    display: flex;
+    flex-direction: column;
+    padding: 30px;
+    width: 500px;
+    padding-top: 20px;
+}
+h2{
+    text-align: center;
+    font-size: 30px;
+}
+.inp{
+    width: 100%;
+    border-radius: 5px;
+    border: gray 1px solid;
+    margin: 8px 2px;
+    height: 25px;
+}
+#contra{
+    display: flex;
+    margin-top: 30px;
+}
+button{
+    width: 100%;
+    background-color: #fff;
+    border-radius: 5px;
+    border: grey solid 1px;
+    cursor: pointer;
+    box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.4);
+    padding: 2px;
+    margin-bottom: 5px;
+}
+#or{
+    display: flex;
+    height: 40px;
+}
+.bar{
+    width: 45%;
+    padding-top: 20px;
+    margin-bottom: 25px;
+}
+.btn{
+    border: none;
+    color: #fff;
+    background-color: #000000;
+    padding: 4px;
+    border-radius: 5px;
+    margin-bottom: 0;
+}
+a:hover{
+    text-decoration: underline;
+}
+#nam{
+    display: flex;
+    width: 102%;
+}
+
+/* Responsive: ajustements généraux */
+#container{ /* permet au container de s'adapter */
+    
+    margin: 20px;
+    box-sizing: border-box;
+}
+
+/* utiliser flex plutôt que valeurs fixes */
+#cont1, #cont2, #cont3{
+    width: 50%;
+    box-sizing: border-box;
+}
+
+/* conteneur image plus flexible */
+#cont1{
+    min-height: 320px;
+    width: 50%;
+    border-radius: 10px 0 0 10px;
+    padding: 20px;
+    background-position: center;
+    background-size: cover;
+}
+
+/* formulaire */
+#cont2,#cont3{
+    width: 50%;
+    padding: 24px;
+}
+
+/* inputs et boutons plus accessibles */
+
+button{
+    padding: 8px;
+    font-size: 15px;
+}
+
+/* petits écrans */
+@media (max-width: 900px){
+    #container{
+        flex-direction: column;
+        margin: 16px;
+        min-height: 1080px;
+    }
+    #cont1, #cont2, #cont3{
+        width: 100%;
+    }
+    #cont1{
+        border-radius: 10px 10px 0 0;
+        min-height: 180px;
+    }
+    #cont2,#cont3{
+        padding: 18px;
+        min-height: 480px;
+    }
+    H1{ font-size: 28px; }
+    h2{ font-size: 22px; }
+    .inp{ height: 40px; }
+    .bar{ width: 100%; padding-top: 12px; }
+    #nam{ flex-direction: column; width: 100%; }
+}
+
+/* très petits écrans (mobiles) */
+@media (max-width: 480px){
+    body{ font-size: 14px; }
+    #container{ margin: 10px; border-radius: 8px; }
+    #cont1{ min-height: 180px; padding: 12px; background-position: center; }
+    H1{ font-size: 22px; }
+    h2{ font-size: 20px; }
+    .inp{ font-size: 14px; height: 44px; }
+    button{ font-size: 14px; padding: 10px; }
+    .btn{ padding: 8px 12px; }
+    .bar{ padding-top: 8px; margin-bottom: 16px; }
+}

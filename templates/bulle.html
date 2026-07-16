@@ -1,0 +1,122 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fiche Client</title>
+  <link rel="stylesheet" href="{% static 'css/bulle.css' %}" />
+  
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+</head>
+<body>
+  <div class="container">
+   
+      
+    <div class="profile">
+      <h1 style="text-align: center; text-decoration: underline;">Fiche Client</h1>
+      <br/>
+      <img src="{% if user.image %}{{ user.image.url }}{% else %}/media/profil/user.png{% endif %}" alt="Avatar" style="border-radius: 50%; border: 2px solid #00665a;" width="120" height="120" class="avatar" />
+      <h2>{{ user.nom }} {{ user.prenom }}</h2>
+      <p>📞 {{ user.telephone }}</p>
+      <p>📧 {{ user.email }}</p>
+      <div class="stats">
+        <div><strong>Réservations</strong><br>{{ nbr_reser }}</div>
+        <div><strong>Table</strong><br>4</div>
+        <div><strong>No-shows</strong><br>0</div>
+        <div><strong>Prix moyen</strong><br>42 FCFA</div>
+      </div>
+      <p>📅 Dernière visite : <strong>{{ derniere.date }}</strong></p>
+      <div class="tags">
+        <span class="tag vip">★ VIP</span>
+        <span class="tag alert">Arachide</span>
+        <span class="tag">Vegan</span>
+      </div>
+      <div class="notes">
+        <strong>📝 Notes clients :</strong>
+        <p>{{ user.description }}</p>
+      </div>
+      <p>Langue : Français</p>
+    </div>
+
+    <div class="reservations">
+      <h3 style="text-decoration: underline;">Réservations</h3>
+      <table id="reservationsTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">📅 Date du repas</th>
+            <th>Restaurant</th>
+            <th>Status</th>
+            <th onclick="sortTable(3)">👥 Personnes</th>
+            <th onclick="sortTable(4)">🪑 Table</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          {% for res in reser %}
+          <tr>
+            <td>{{ res.date }}</td>
+            <td>{{ res.resto.nom }}</td>
+            <td><span >{{ res.statut }}</span></td>
+            <td>{{ res.nbr_personne }}</td>
+            <td>--</td>
+            <td>{{ res.note }} --</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <style>
+ 
+
+  </style>
+
+  {% comment %} <script >
+    const reservations = [
+  { date: '2025-10-15', restaurant: 'Paris 5', status: 'Bill', personnes: 2, table: 4, note: '—' },
+  { date: '2025-10-12', restaurant: 'Paris 5', status: 'Seated', personnes: 3, table: 2, note: '—' },
+  { date: '2025-10-10', restaurant: 'Paris 5', status: 'Arrived', personnes: 1, table: 1, note: '—' },
+  { date: '2025-09-25', restaurant: 'Paris 5', status: 'Bill', personnes: 2, table: 5, note: '—' }
+];
+
+function loadTable() {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  reservations.forEach(res => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${res.date}</td>
+      <td>${res.restaurant}</td>
+      <td><span class="status ${res.status}">${res.status}</span></td>
+      <td>${res.personnes}</td>
+      <td>${res.table}</td>
+      <td>${res.note}</td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+function sortTable(columnIndex) {
+  let key;
+  switch (columnIndex) {
+    case 0: key = 'date'; break;
+    case 3: key = 'personnes'; break;
+    case 4: key = 'table'; break;
+  }
+
+  reservations.sort((a, b) => {
+    if (key === 'date') return new Date(a[key]) - new Date(b[key]);
+    return a[key] - b[key];
+  });
+
+  loadTable();
+}
+
+document.addEventListener('DOMContentLoaded', loadTable);
+
+  </script> {% endcomment %}
+</body>
+</html>

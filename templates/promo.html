@@ -1,0 +1,293 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurants au Cameroun - Carte Interactive</title>
+    <link rel="stylesheet" href="{% static 'css/promo.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+
+</head>
+<body>
+<header>
+  <h1><i class="fa-solid fa-utensils"></i> Food Wars Top 10 Douala</h1>
+  <div class="filters">
+    <input type="text" id="search" placeholder="Rechercher...">
+    <select id="typeCuisine">
+      <option value="">Cuisine</option>
+      <option value="italien">Italien</option>
+      <option value="japonais">Japonais</option>
+      <option value="africain">Africain</option>
+    </select>
+    <select id="ville">
+      <option value="">Ville</option>
+      <option value="Yaoundé">Yaoundé</option>
+      <option value="Douala">Douala</option>
+    </select>
+    <select id="prix">
+      <option value="">Prix</option>
+      <option value="$">$</option>
+      <option value="$$">$$</option>
+      <option value="$$$">$$$</option>
+    </select>
+    <select id="promo">
+      <option value="">Promo</option>
+      <option value="oui">Oui</option>
+    </select>
+    <button id="themeToggle"><i class="fa-solid fa-moon"></i></button>
+  </div>
+</header>
+
+<main>
+  <section id="restaurants">
+    <div class="restaurant-card" data-id="1" data-x="55" data-y="40">
+      <div class="slider" >
+        <img src="{% static 'img/3.jpg' %}" class="active">
+        <img src="{% static 'img/5.jpg' %}">
+      </div>
+      <div class="restaurant-content">
+        <h3>La Pasta Bella</h3>
+        <p>Restaurant italien cosy à Yaoundé.</p>
+        <div class="promo">Promotion</div>
+      </div>
+    </div>
+    <div class="restaurant-card" data-id="2" data-x="35" data-y="30">
+      <div class="slider">
+        <img src="{% static 'img/4.jpg' %}" class="active">
+        <img src="{% static 'img/2025_08_19_23_39_IMG_6196.JPEG' %}">
+      </div>
+      <div class="restaurant-content">
+        <h3>Saveurs du Cameroun</h3>
+        <p>Spécialités camerounaises authentiques.</p>
+      </div>
+    </div>
+    <div class="restaurant-card" data-id="3" data-x="60" data-y="35">
+      <div class="slider">
+        <img src="{% static 'img/2025_08_19_23_40_IMG_6197.JPEG' %}" class="active">
+        <img src="{% static 'img/2025_08_20_00_42_IMG_6231.JPEG' %}">
+      </div>
+      <div class="restaurant-content">
+        <h3>Sushi Zen</h3>
+        <p>Cuisine japonaise raffinée.</p>
+        <div class="promo">Promotion</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="map"></div>
+</main>
+
+<div id="detail-panel">
+  <button id="closeDetail"><i class="fa-solid fa-xmark"></i></button>
+  <h2>Détails du restaurant</h2>
+  <span id="detail-badge" class="badge"></span>
+  <img src="" alt="aperçu" id="detail-main-img" class="main-img">
+  <div class="gallery" id="detail-gallery"></div>
+  <p id="detail-desc">Cliquez sur un restaurant pour afficher plus d'informations.</p>
+  <div class="hours" id="detail-hours"></div>
+  <div class="menu-section" id="detail-menu"></div>
+  <div class="star-rating" id="starRating"></div>
+  <div class="actions">
+    <button id="btnItineraire"><i class="fa-solid fa-route"></i> Itinéraire</button>
+
+	<button ><i class="fa-solid fa-far fa-share-square"></i> Voir plus</button>
+  </div>
+</div>
+
+<script>
+const restaurants = {
+  1: { nom: "La Pasta Bella", desc: "Restaurant italien cosy à Yaoundé.", images:[
+    "{% static 'img/5.jpg' %}",
+    "{% static 'img/3.jpg' %}"
+  ], promo:true, note:4.5, cuisine:'italien', ville:'Yaoundé', prix:'$$',
+     heures:"10h00 - 22h00", menu:["Spaghetti Carbonara","Pizza Margherita","Tiramisu"] },
+  2: { nom: "Saveurs du Cameroun", desc: "Spécialités camerounaises authentiques.", images:[
+    "{% static 'img/4.jpg' %}",
+    "{% static 'img/2025_08_19_23_39_IMG_6196.JPEG' %}"
+  ], promo:false, note:4.0, cuisine:'africain', ville:'Douala', prix:'$',
+     heures:"09h00 - 21h00", menu:["Ndolé","Poulet DG","Eru"] },
+  3: { nom: "Sushi Zen", desc: "Cuisine japonaise raffinée.", images:[
+    "{% static 'img/2025_08_19_23_40_IMG_6197.JPEG' %}",
+    "{% static 'img/2025_08_20_00_42_IMG_6231.JPEG' %}"
+  ], promo:true, note:5.0, cuisine:'japonais', ville:'Yaoundé', prix:'$$$',
+     heures:"11h00 - 23h00", menu:["Sushi assortiment","Ramen","Tempura"] }
+};
+
+const mapDiv = document.getElementById('map');
+const restaurantCards = document.querySelectorAll('.restaurant-card');
+const detailPanel = document.getElementById('detail-panel');
+const detailMainImg = document.getElementById('detail-main-img');
+const detailGallery = document.getElementById('detail-gallery');
+const detailDesc = document.getElementById('detail-desc');
+const detailBadge = document.getElementById('detail-badge');
+const starRatingDiv = document.getElementById('starRating');
+const detailHours = document.getElementById('detail-hours');
+const detailMenu = document.getElementById('detail-menu');
+
+restaurantCards.forEach(card=>{
+  const x = card.dataset.x;
+  const y = card.dataset.y;
+  const id = card.dataset.id;
+  const marker = document.createElement('div');
+  marker.classList.add('marker','restaurant');
+  marker.style.left = x+'%';
+  marker.style.top = y+'%';
+  marker.innerHTML = '<i class="fa-solid fa-utensils"></i>';
+  marker.title = restaurants[id].nom;
+  mapDiv.appendChild(marker);
+
+  card.addEventListener('mouseenter',()=> marker.style.transform='translate(-50%,-120%) scale(1.3)');
+  card.addEventListener('mouseleave',()=> marker.style.transform='translate(-50%,-100%) scale(1)');
+  card.addEventListener('click',()=> showDetails(id));
+});
+
+function showDetails(id){
+  const info = restaurants[id];
+  detailMainImg.src = info.images[0];
+  detailGallery.innerHTML='';
+  info.images.forEach(img=>{
+    const i = document.createElement('img');
+    i.src = img;
+    i.addEventListener('click',()=>detailMainImg.src=img);
+    detailGallery.appendChild(i);
+  });
+  detailDesc.textContent = info.desc;
+  detailBadge.textContent = info.promo ? "Promotion" : '';
+  detailBadge.style.backgroundColor = info.promo ? "#e74c3c":"#f1c40f";
+  detailHours.textContent = "Heures d'ouverture : "+info.heures;
+  detailMenu.innerHTML = "<h4>Menu :</h4><ul>"+info.menu.map(d=>"<li>"+d+"</li>").join("")+"</ul>";
+  renderStars(info.note);
+  detailPanel.classList.add('active');
+}
+
+function renderStars(note){
+  starRatingDiv.innerHTML='';
+  for(let i=1;i<=5;i++){
+    const star = document.createElement('i');
+    star.classList.add('fa-solid','fa-star');
+    if(i<=Math.round(note)) star.classList.add('active');
+    star.addEventListener('click',()=> rateStar(i));
+    star.addEventListener('mouseover',()=> highlightStars(i));
+    star.addEventListener('mouseout',()=> highlightStars(0,true));
+    starRatingDiv.appendChild(star);
+  }
+}
+
+function rateStar(n){ alert("Vous avez donné "+n+" étoiles !"); highlightStars(n); }
+
+function highlightStars(n,reset=false){
+  const stars = starRatingDiv.querySelectorAll('i');
+  stars.forEach((s,i)=>{
+    if(reset) s.classList.remove('hover');
+    else s.classList.toggle('hover', i<n);
+  });
+}
+
+setInterval(()=>{
+  document.querySelectorAll('.slider').forEach(slider=>{
+    const imgs = slider.querySelectorAll('img');
+    let active = slider.querySelector('img.active');
+    active.classList.remove('active');
+    let next = active.nextElementSibling || imgs[0];
+    next.classList.add('active');
+  });
+},3000);
+
+document.getElementById('closeDetail').addEventListener('click',()=> detailPanel.classList.remove('active'));
+
+// SEARCH AND FILTER
+function filterRestaurants(){
+  const search = document.getElementById('search').value.toLowerCase();
+  const cuisine = document.getElementById('typeCuisine').value;
+  const ville = document.getElementById('ville').value;
+  const prix = document.getElementById('prix').value;
+  const promo = document.getElementById('promo').value;
+
+  restaurantCards.forEach(card=>{
+    const id = card.dataset.id;
+    const r = restaurants[id];
+    let show = true;
+    if(search && !r.nom.toLowerCase().includes(search)) show=false;
+    if(cuisine && r.cuisine!==cuisine) show=false;
+    if(ville && r.ville!==ville) show=false;
+    if(prix && r.prix!==prix) show=false;
+    if(promo==='oui' && !r.promo) show=false;
+    card.style.display = show ? 'block':'none';
+  });
+}
+
+document.querySelectorAll('#search, #typeCuisine, #ville, #prix, #promo').forEach(el=> el.addEventListener('input',filterRestaurants));
+
+const themeBtn = document.getElementById('themeToggle');
+themeBtn.addEventListener('click',()=>{
+  document.body.classList.toggle('dark');
+});
+// Créer le marqueur utilisateur
+const userMarker = document.createElement('div');
+userMarker.classList.add('marker', 'user');
+userMarker.innerHTML = '<i class="fa-solid fa-location-dot"></i>';
+mapDiv.appendChild(userMarker);
+
+// Fonction pour mettre à jour la position de l'utilisateur
+function updateUserPosition(position){
+  const lat = position.coords.latitude;
+  const lon = position.coords.longitude;
+  
+  // Pour cette carte statique, on convertit latitude/longitude en pourcentage fictif
+  // (à adapter selon la carte réelle et les coordonnées)
+  const x = 50 + (lon - 12) * 2;  // Exemple pour Cameroun, à ajuster
+  const y = 50 - (lat - 3) * 2;   // Exemple pour Cameroun, à ajuster
+  
+  userMarker.style.left = x + '%';
+  userMarker.style.top = y + '%';
+}
+
+// Demander la géolocalisation
+if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(updateUserPosition, err => {
+    console.warn("Impossible d'obtenir la position :", err.message);
+  });
+}else{
+  console.warn("Géolocalisation non supportée par ce navigateur.");
+}
+
+const btnItineraire = document.getElementById('btnItineraire');
+
+btnItineraire.addEventListener('click', () => {
+    if(!userMarker.style.left || !userMarker.style.top){
+        alert("Position utilisateur non disponible !");
+        return;
+    }
+
+    // On prend la position de l'utilisateur en "coordonnées fictives"
+    const userX = parseFloat(userMarker.style.left); 
+    const userY = parseFloat(userMarker.style.top); 
+
+    // On prend la position du restaurant affiché dans le panneau
+    const activeRestaurant = restaurantCards[Array.from(restaurantCards).findIndex(c => c.style.display !== 'none' && detailPanel.classList.contains('active'))];
+    if(!activeRestaurant) return;
+
+    const restX = parseFloat(activeRestaurant.dataset.x);
+    const restY = parseFloat(activeRestaurant.dataset.y);
+
+    // Convertir en latitude/longitude approximative pour Google Maps
+    const latUser = 3 - (userY - 50)/2; // inverse de ton calcul
+    const lonUser = 12 + (userX - 50)/2;
+    const latRest = 3 - (restY - 50)/2;
+    const lonRest = 12 + (restX - 50)/2;
+
+    // URL Google Maps
+    const url = `https://www.google.com/maps/dir/${latUser},${lonUser}/${latRest},${lonRest}`;
+    window.open(url, '_blank');
+});
+
+</script>
+</body>
+</html>

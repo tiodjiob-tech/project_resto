@@ -1,0 +1,166 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food wars - Inscription</title>
+    <link rel="stylesheet" href="{% static 'css/form1.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+</head>
+<body>
+    <div class="wave-container">
+    <svg viewBox="0 0 1440 320">
+      <path id="wave" fill="#00556b" fill-opacity="1"
+        d="M0,160 C360,200 1080,120 1440,160 L1440,320 L0,320 Z"></path>
+    </svg>
+  </div>
+    <div id="body">
+        <div id="container">
+            <div id="cont1" style="z-index: 1000;">
+                <div id="c">
+                 <h1><span id="cv1" style="display: none;">Dernier details de</span><span id="cv2">Creer </span> votre compte</h1>
+                 <p>Nous vous aidons de A a Z booster votre productiviter des maintenant ! </p>
+                 </div>
+            </div>
+            <div class="bb" id="cont2" style=" z-index: 900; ">
+               <form method="post" action="{% url 'inscriptionduresto' %} " enctype="multipart/form-data">
+                {% csrf_token %}
+                <h2>S'inscrire</h2>
+                <div id="nam">
+                    <input type="text" name="nom" id="" class="inp" placeholder="Nom du restaurant">
+                    <input type="text" name="adresse" id="" class="inp" placeholder="Adresse du restaurant">
+                </div>    
+                    <input type="email" name="email" id="" class="inp" placeholder="Email ">
+                    <input type="tel" name="numero" id="" class="inp" placeholder="Numero de telephone (WhatsApp)">
+                    <input type="number" name="etoile" id="" class="inp" placeholder="Nombre d'étoile sur 5">
+                <div id="contra"><input type="checkbox" name="case" id="contrat"><label for="contrat" style="font-size: 12px;">Accept Terms & Conditions</label></div>
+                <button type="button" onclick="suit()" name="envoi" class="btn" >Suivant -></button>
+                <div id="or"><div class="bar"><hr></div><p>or</p><div class="bar"><hr></div></div>
+                <button type="button"><i style="color: #07657f;" class="fab fa-google"></i> Sign up with google </button>
+                <button type="button"  class="btn"><i class="fab fa-apple"></i> Sign up with apple  </button>
+               
+            </div>
+            <div id="cont3" style="z-index: 1000;position: relative ;margin-right: -350px;" class="cont">
+               
+                <h2 style="margin-bottom: 10px;">Presque terminer</h2>
+                <input type="text" name="description" id="" class="inp" placeholder="Description de votre restaurant ">
+                <input style=" margin-top: 10px;" type="number" name="place" id="" class="inp" placeholder="Combien avez-vous de place ?">
+                <input style="margin-top: 10px;" type="password" name="mdp" id="" class="inp" placeholder="Mot de passe">
+                <input type="file" id="dish-image" name="profil" accept="image/*" class="inp" placeholder="Profil">
+                <div id="contra"><input type="checkbox" name="case" id="contrat"><label for="contrat" style="font-size: 12px;">Se souvenir de moi</label> <a href="#" style="color: #000; margin-left: 36px; font-size: 13px; text-decoration: none;">Mot de passe oublier?</a></div>
+                <button type="submit" style="margin-top: 10px;" name="envoi" class="btn" >Terminer -></button>
+                <div id="or"><div class="bar"><hr></div><p>or</p><div class="bar"><hr></div></div>
+                <button type="button" style="margin-bottom: 15px;margin-top: 10px;"><i style="color: #07657f;" class="fab fa-google"></i> Sign in with google </button>
+                <button type="button" class="btn"><i class="fab fa-apple"></i> Sign in with apple  </button>
+                <input type="hidden" name="latitude" id="latitude">
+<input type="hidden" name="longitude" id="longitude">
+
+               </form>
+            </div>
+        </div>
+        
+    </div>
+    <style>
+    
+
+svg {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  z-index: 0;
+}
+
+.content {
+  position: fixed ;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 0;
+}
+
+</style>
+  <script >
+    const wave = document.getElementById('wave');
+
+let step = 0;
+
+function animateWave() {
+  step += 0.02;
+
+  const amplitude = 40;
+  const frequency = 2;
+
+  const points = [];
+
+  for (let x = 0; x <= 1440; x += 40) {
+    const y = 160 + Math.sin((x / 1440) * frequency * Math.PI * 2 + step) * amplitude;
+    points.push(`${x},${y}`);
+  }
+
+  const pathData = `M0,320 L0,${points[0].split(',')[1]} ` +
+    points.map((p) => `L${p}`).join(' ') +
+    ` L1440,320 Z`;
+
+  wave.setAttribute('d', pathData);
+
+  requestAnimationFrame(animateWave);
+}
+
+animateWave();
+
+  </script>
+    <script>
+        function suit(){
+            document.getElementById('cont2').style.position = "relative";
+            document.getElementById('cont2').style.marginLeft = "-360px";
+            document.getElementById('cont3').style.marginRight = "0";
+            document.getElementById('cv1').style.display = "inline";
+            document.getElementById('cv2').style.display = "none";
+        }
+    </script>
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const defaultLat = 4.0511;   // Douala
+  const defaultLng = 9.7679;
+
+  function setDefaultLocation() {
+    document.getElementById("latitude").value = defaultLat;
+    document.getElementById("longitude").value = defaultLng;
+    console.log("Position par défaut : Douala");
+  }
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      function (position) {
+        document.getElementById("latitude").value = position.coords.latitude;
+        document.getElementById("longitude").value = position.coords.longitude;
+      },
+      function (error) {
+        // ❌ erreur → position par défaut
+        setDefaultLocation();
+      },
+      {
+        timeout: 5000
+      }
+    );
+  } else {
+    // navigateur non supporté
+    setDefaultLocation();
+  }
+
+});
+</script>
+
+</body>
+</html>

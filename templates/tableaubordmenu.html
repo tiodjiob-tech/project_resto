@@ -1,0 +1,528 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion du Menu & Messages - Restaurant Manager</title>
+    <link rel="stylesheet" href="{% static 'css/tableaubord.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard-menu.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard-style.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+
+</head>
+<body>
+
+<div class="popup-overlay" id="popup">
+    <div class="popup-box">
+      <p>Voulez-vous vous déconnecter ?</p>
+      <div class="popup-actions">
+        <button onclick="window.location.href='{% url 'deconnexionduresto' %}'" id="confirmLogout">Oui</button>
+        <button id="cancelLogout">Annuler</button>
+      </div>
+    </div>
+  </div>
+    <div id="controler">
+            <div id="entcontroler">
+                <div id="profil">
+                    <h4>B</h4>
+                    <i class="fas fa-plus"></i>
+                </div>
+                <div id="book0">
+                    <button id="entbook0">
+                        <i id="j" class="fas fa-book-open"></i>
+                        <i id="i" class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div id="connect">
+                    <button id="entconnect">
+                        <i class="fas fas fa-door-open"></i>
+                        <i class="fas fa-walking"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="control">
+                <div class="control" id="chercher">
+                    <a href="{% url 'bordaccuiel' %}"> <i class="fas fa-home"></i></a>
+                </div>
+                <div class="control" id="notification">
+                    <a href="{% url 'bordnotif' %}"><i class="fas fa-bell" data-count="N"></i><span>N</span> </a>
+                </div>
+                <div style="color: #fff; border-left: #fff solid 3px; font-size: 25px;"  class="control" id="menu">
+                    <a href="{% url 'bordmenu' %}"> <i class="fas fa-book-open"></i></a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordcalendar' %}"> <i class="far fa-calendar-alt"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'borduserf' %}"> <i class="fas fa-user-friends"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordmodif' %}"> <i class="fas fa-bullhorn"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordbost' %}"><i class="fas fa-rocket"></i> </a>
+                </div>
+            </div>
+        </div>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h2>Gestion du Menu et des Tables</h2>
+        </header>
+
+        <section class="section-container">
+            <h3 style="color: #333; font-size: 1.5em;" >Ajouter / Modifier un Plat 🍽️</h3>
+            <form id="dish-form" class="form-grid" method="post" enctype="multipart/form-data" action="{% url 'ajouter_plat' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="dish-name">Nom du Plat :</label>
+                    <input type="text" id="dish-name" name="nom" required>
+                </div>
+                <div class="form-group">
+                    <label for="dish-price">Prix ( Francs CFA) :</label>
+                    <input type="number" id="dish-price" name="prix" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="dish-price">Categorie  :</label>
+                    <select style="border: solid 1px grey" type="text" id="dish-price" step="0.01" name="categorie" required>
+                        <option value="">-- Choisir une categorie --</option>
+                        <option value="Entrée">Entrée</option>
+                        <option value="Plat">Plat de Resistance</option>
+                        <option value="Dessert">Dessert</option>
+                        <option value="Boisson">Boisson</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dish-price">type de cuisine  :</label>
+                    <select style="border: solid 1px grey" type="text" id="dish-price" step="0.01" name="type" required>
+                        <option value="">-- Choisir un type --</option>
+                        <option  value="Cuisine Locale (l'Ouest)">Cuisine Locale (l'Ouest)</option>
+                        <option  value="Cuisine Locale (Littoral)">Cuisine Locale (Littoral)</option>
+                        <option  value="Cuisine Locale (Nord)">Cuisine Locale (Nord)</option>
+                        <option  value="Cuisine Locale (Sud)">Cuisine Locale (Sud)</option>
+                        <option  value="Cuisine Locale (Est)">Cuisine Locale (Est)</option>
+                        <option  value="Cuisine Locale (Centre)">Cuisine Locale (Centre)</option>
+                        <option  value="Cuisine Creative">Cuisine Creative</option>
+                        <option  value="Chinois">Chinois</option>
+                        <option value="Francais">Francais</option>
+                        <option value="Italien">Italien</option>
+                        <option value="Japonais">Japonais</option>
+                        <option value="Thailandais">Thailandais</option>
+                        <option value="Oriental">Oriental</option>
+                        <option value="Coreen">Coreen</option>
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <label for="dish-description">Description :</label>
+                    <textarea id="dish-description" rows="3" name="description" required></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="dish-image">Image du Plat :</label>
+                    <input type="file" id="dish-image" name="image" accept="image/*">
+                </div>
+                <button type="submit" class="btn btn-save">Enregistrer le Plat</button>
+            </form>
+        </section>
+        <hr>
+        <section class="section-container">
+<h2 style="color: #333; font-size: 1.5em;">Ajouter une table <i class="fas fa-chair"></i></h2>
+<br><br>
+<form method="post" action="{% url 'ajouter_table' %}">
+  {% csrf_token %}
+  <label>Numéro :</label>
+  <input type="number" name="numero"><br><br><br>
+
+  <label>Capacité :</label>
+  <input type="number" name="capacite"><br>
+<br><br>
+  <button  class="btn btn-save" type="submit">Ajouter</button>
+</form>
+            {% comment %} <h3>Ajouter une image sur votre page d'accueil</h3>
+            <form id="dish-form" class="form-grid">
+                <div class="form-group">
+                    <label for="dish-name">Nom de l'image  :</label>
+                    <input type="text" id="dish-name" required>
+                </div>
+                <div class="form-group full-width">
+                    <label for="dish-description">Description :</label>
+                    <textarea id="dish-description" rows="3" required></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label for="dish-image">Image:</label>
+                    <input type="file" id="dish-image" accept="image/*">
+                </div>
+                <button type="submit" class="btn btn-save">Enregistrer le Plat</button>
+            </form> {% endcomment %}
+        </section>
+        <hr>
+        {% comment %} <section class="section-container">
+<div class="tables-container">
+
+    
+    {% for item in tables %}
+        <div class="table-card {{ item.statut }}" style="position:absolute; top:50px; left:100px;">
+            <div class="table-number">
+                Table {{ item.table.numero }}
+            </div>
+
+            <div class="table-capacity">
+                👥 {{ item.table.capacite }} places
+            </div>
+
+            <div class="table-status">
+                {{ item.statut }}
+            </div>
+
+        </div>
+    {% endfor %}
+</div>
+        </section> {% endcomment %}
+
+        <hr>
+
+        <section class="section-container messaging-area">
+<h2>Plan de salle</h2>
+
+    <div class="top-bar">
+
+    <div class="floor-selector">
+        <label>Étage :</label>
+        <select id="floorSelect">
+            <option value="1">RDC</option>
+            <option value="2">Étage 1</option>
+        </select>
+    </div>
+
+    <div class="zoom-controls">
+        <button onclick="zoomOut()">➖</button>
+        <span id="zoomLevel">100%</span>
+        <button onclick="zoomIn()">➕</button>
+    </div>
+
+</div>
+<div id="infoClient" class="infoClient">
+    <h3>Info Client</h3>
+    <p>Cliquez sur une chaise pour voir les détails du client</p>
+</div>
+<div id="salle-container">
+    <div id="salle">
+  {% for t in tables %}
+  <div class="table"  id="tab_{{t.table.type_table}}" 
+     data-capacite="{{ t.table.capacite }}"
+       data-id="{{ t.table.id }}"
+       style="left: {{ t.table.position_x }}px; top: {{ t.table.position_y }}px;">
+
+      <div class="table-core">
+          <span><i class="fas fa-theater-masks"></i> T {{ t.table.numero }}</span>
+          <small><i class="fas fa-chair"></i> {{ t.table.capacite }} places</small>
+      </div>
+
+      <!-- chaises -->
+      <div class="chairs" 
+     data-capacite="{{ t.table.capacite }}"
+     data-reservations='[
+        {% for r in t.reservations %}
+        {
+            "nom": "{{ r.nom|escapejs }}",
+            "nbr": "{{ r.nbr_personne }}",
+            "email": "{{ r.user.email|escapejs }}",
+            "heure_d": "{{ r.heure_d|date:"H:i" }}",
+            "heure_f": "{{ r.heure_f|date:"H:i" }}",
+            "statut": "{{ r.statut }}"
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+     ]'>
+</div>
+
+  </div>
+  {% endfor %}
+</div>
+
+    {% comment %} <div id="salle">
+
+        <!-- TABLE -->
+        {% for t in tables %}
+        <div class="table"
+             data-id="{{ t.table.id }}"
+             style="left: {{ t.table.position_x }}px; top: {{ t.table.position_y }}px;">
+
+            <div class="table-content">
+                <span class="numero"><i class="fas fa-theater-masks"></i> T {{ t.table.numero }}</span>
+                <span class="capacite"><i class="fas fa-chair"></i> {{ t.table.capacite }} places</span>
+            </div>
+
+            {% if t.table.disponible %}
+                <span class="badge libre">Libre</span>
+            {% else %}
+                <span class="badge occupe">Occupé</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+
+</div> {% endcomment %}
+    <script >
+        document.querySelectorAll(".table").forEach(table => {
+    const chairsContainer = table.querySelector(".chairs");
+    const capacite = parseInt(chairsContainer.dataset.capacite);
+
+    const radius = 55; // distance autour table
+
+    for (let i = 0; i < capacite; i++) {
+        const angle = (i / capacite) * (2 * Math.PI);
+
+        const x = radius * Math.cos(angle);
+        const y = radius * Math.sin(angle);
+
+        const chair = document.createElement("div");
+        chair.classList.add("chair");
+
+        chair.style.left = `${37 + x}px`;
+        chair.style.top = `${37 + y}px`;
+
+        chairsContainer.appendChild(chair);
+    }
+});
+
+const tables = document.querySelectorAll(".table");
+
+tables.forEach(table => {
+
+    let offsetX, offsetY, isDragging = false;
+
+    table.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        offsetX = e.offsetX;
+        offsetY = e.offsetY;
+    });
+
+    document.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+
+        table.style.left = (e.pageX - offsetX) + "px";
+        table.style.top = (e.pageY - offsetY) + "px";
+    });
+
+    document.addEventListener("mouseup", () => {
+        if (isDragging) {
+            isDragging = false;
+            savePosition(table);
+        }
+    });
+});
+
+
+function savePosition(table) {
+    fetch(`/CLIENTS/save-position/${table.dataset.id}/`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken")
+        },
+        body: JSON.stringify({
+            id: table.dataset.id,
+            x: table.offsetLeft,
+            y: table.offsetTop
+        })
+    });
+}
+    </script>
+    <script>
+       document.querySelectorAll(".chairs").forEach(chairsContainer => {
+
+    const capacite = parseInt(chairsContainer.dataset.capacite); // ✅ FIX
+    const reservations = JSON.parse(chairsContainer.dataset.reservations);
+
+    const radius = 60;
+
+    let indexReservation = 0;
+    let placeDansReservation = 0;
+
+    for (let i = 0; i < capacite; i++) {
+
+        const angle = (i / capacite) * (2 * Math.PI);
+        const x = radius * Math.cos(angle);
+        const y = radius * Math.sin(angle);
+
+        const chair = document.createElement("div");
+        chair.classList.add("chair");
+
+        chair.style.left = `${37 + x}px`;
+        chair.style.top = `${37 + y}px`;
+
+        let r = reservations[indexReservation];
+
+        if (r) {
+            chair.dataset.nom = r.nom;
+            chair.dataset.nbr = r.nbr;
+            chair.dataset.email = r.email;
+            chair.dataset.heure_d = r.heure_d;
+            chair.dataset.heure_f = r.heure_f;
+
+            chair.classList.add("occupee");
+
+            placeDansReservation++;
+
+            if (placeDansReservation >= parseInt(r.nbr)) {
+                indexReservation++;
+                placeDansReservation = 0;
+            }
+
+        } else {
+            chair.classList.add("libre");
+        }
+
+        chair.addEventListener("click", showClient);
+        chair.addEventListener("touchstart", showClient);
+
+        chairsContainer.appendChild(chair);
+    }
+});
+
+function showClient(e) {
+    const chair = e.target;
+
+    const nom = chair.dataset.nom;
+    const nbr = chair.dataset.nbr;
+    const email = chair.dataset.email;
+    const heureDebut = chair.dataset.heure_d;
+    const heureFin = chair.dataset.heure_f;
+
+
+    const box = document.getElementById("infoClient");
+
+    if (nom) {
+        box.innerHTML = `
+            <h3>Client :  ${nom} </h3><br>
+            <p><strong>Places :</strong> ${nbr}</p>
+            <p><strong>Email :</strong> ${email}</p>
+            <p><strong>Heure de debut :</strong> ${heureDebut}</p>
+            <p><strong>Heure de fin :</strong> ${heureFin}</p>
+
+            <div class="actions">
+        <button onclick="window.location.href='{% url 'bordnotif' %}'" >Voir plus</button>
+        <button class="delete">Absent</button>
+    </div>
+        `;
+    } else {
+        box.innerHTML = "Chaise libre";
+    }
+}
+</script>
+
+</div>
+        
+
+
+
+        </section>
+        <br>
+        <section class="section-container messaging-area">
+            <h3>Messages Clients Récents</h3>
+            <div id="messages-list">
+                <div class="message-card client-message">
+                    <p class="message-header">De: Sophie G. (il y a 2h)</p>
+                    <p class="message-body">Bonjour, est-il possible d'avoir le plat du jour sans gluten ? Merci!</p>
+                    <textarea class="reply-box" placeholder="Votre réponse..."></textarea>
+                    <button class="btn btn-reply">Répondre</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+
+    <script >
+function getCookie(name) {
+    let cookieValue = null;
+    document.cookie.split(';').forEach(cookie => {
+        if (cookie.trim().startsWith(name + '=')) {
+            cookieValue = decodeURIComponent(cookie.split('=')[1]);
+        }
+    });
+    return cookieValue;
+}
+let selected = null;
+let offsetX = 0;
+let offsetY = 0;
+
+const salle = document.getElementById("salle");
+
+/* 🎯 DRAG */
+document.querySelectorAll('.table').forEach(table => {
+
+    table.addEventListener('mousedown', (e) => {
+        selected = table;
+
+        const rect = table.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+
+        table.style.zIndex = 1000;
+    });
+
+});
+
+document.addEventListener('mousemove', (e) => {
+    if (selected) {
+
+        const salleRect = salle.getBoundingClientRect();
+
+        let x = e.clientX - salleRect.left - offsetX;
+        let y = e.clientY - salleRect.top - offsetY;
+
+        selected.style.left = x + "px";
+        selected.style.top = y + "px";
+    }
+});
+
+document.addEventListener('mouseup', () => {
+    selected = null;
+});
+
+/* 🔍 ZOOM */
+let zoom = 1;
+
+function zoomIn() {
+    zoom += 0.1;
+    applyZoom();
+}
+
+function zoomOut() {
+    zoom -= 0.1;
+    if (zoom < 0.5) zoom = 0.5;
+    applyZoom();
+}
+
+function applyZoom() {
+    salle.style.transform = `scale(${zoom})`;
+    document.getElementById("zoomLevel").innerText = Math.round(zoom * 100) + "%";
+}
+
+/* 🏢 ÉTAGES */
+document.getElementById("floorSelect").addEventListener("change", function() {
+    const floor = this.value;
+
+    // 🔥 appel backend (AJAX conseillé)
+    console.log("Charger étage :", floor);
+
+    // Exemple simple (tu remplaceras par Django)
+    if (floor == "1") {
+        salle.style.background = "#f5f7ff";
+    } else {
+        salle.style.background = "#6377a2";
+    }
+
+});
+
+    </script>
+
+    <script src="{% static 'js/menu-messaging-script.js' %}"></script>
+</body>
+</html>

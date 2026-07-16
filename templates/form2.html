@@ -1,0 +1,216 @@
+{% load static %}
+{% load pwa %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food wars - Connexion</title>
+    <link rel="stylesheet" href="{% static 'css/form2.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+<style>
+.suggestions {
+    border: 1px solid #ccc;
+    max-width: 250px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: absolute;
+    z-index: 1000;
+    background-color: white;
+}
+
+.suggestions li {
+    padding: 8px;
+}
+
+.suggestions li:hover {
+    background-color: #f0f0f0;
+}
+</style>
+
+</head>
+<body>
+    <div class="bubbles">
+    <!-- Génération de bulles -->
+    <span style="--i:5;"></span>
+    <span style="--i:10;"></span>
+    <span style="--i:15;"></span>
+    <span style="--i:20;"></span>
+    <span style="--i:25;"></span>
+    <span style="--i:30;"></span>
+    <span style="--i:35;"></span>
+    <span style="--i:40;"></span>
+    <span style="--i:45;"></span>
+    <span style="--i:50;"></span>
+    <span style="--i:55;"></span>
+    <span style="--i:60;"></span>
+    <span style="--i:65;"></span>
+    <span style="--i:70;"></span>
+    <span style="--i:75;"></span>
+    <span style="--i:80;"></span>
+    <span style="--i:85;"></span>
+    <span style="--i:90;"></span>
+    <span style="--i:95;"></span>
+    <span style="--i:100;"></span>
+    <span style="--i:105;"></span>
+    <span style="--i:110;"></span>
+    <span style="--i:115;"></span>
+    <span style="--i:120;"></span>
+    <span style="--i:125;"></span>
+    <span style="--i:130;"></span>
+    <span style="--i:135;"></span>
+    <span style="--i:140;"></span>
+    <span style="--i:145;"></span>
+    <span style="--i:150;"></span>
+  </div>
+    <div id="body">
+        
+        <div id="container">
+            <div id="font" >
+            <div id="cont1">
+            <div id="img"> <img src="{% static 'img/a.jpg' %}" width="25PX"  height="25px" alt=""><p style="margin-top: 0px;">FOOD WARS <i class="fas fa-utensils"></i></p></div>
+             <div class="text1" id="text1">
+                <h1>Content de te revoir !</h1>
+                <p>Pour rester connecté, veuillez vous connecter avec vos informations personnelles</p>
+             </div>
+             <div class="text1" id="text2" style="display: none;">
+                <h1>Bonjour mon ami!</h1>
+                <p>Entrez vos informations personnelles et commencer le voyage avec nous</p>
+             </div>
+                <button onclick="suit()"  id="btn1">SE CONNECTER</button><button style="display: none;" onclick="suit()" id="btn2">S'INSCRIRE</button>
+             
+             </div></div>
+             <div id="cont2">
+                <div id="img1" style="display: none; width: 95%;margin: 10px; "> <img src="{% static 'img/k.jpg' %}"  width="25PX" height="25px" alt="" > <p style="margin-top: 0px; color: black;">FOOD WARS <i class="fas fa-utensils"></i></p></div>
+                <div id="them">
+                <h1 id="them1"> Creer votre compte </h1> <h1 id="them2" style="display: none;"> Se connecter</h1>
+                <div id="icon"><div class="icon"><i class="fab fa-facebook-f"></i></div><div class="icon"><i class="fab fab fa-google-plus-g"></i></div><div class="icon"><i class="fab fa-linkedin-in"></i></div></div>
+             </div>
+              <p id="par1">  utilisez votre email pour vous enregistrez :</p><p id="par2" style="display: none;"> utilisez l'email de votre compte :</p>
+              <form action="{% url 'inscriptionduuser' %}" method="post" id="for1" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="text" placeholder="Nom" name="nom" id="inp" class="inp" required>
+                <i  id="i" class="far fa-user "></i>
+                <input type="text" placeholder="prenom" name="prenom" id="inp" class="inp" >
+                <i  id="i" class="fas fa-user-friends"></i>
+                <input  type="email" placeholder="Email" name="email" class="inp" required>
+                <i  id="i" class="far fa-envelope "></i>
+                <input  type="text" placeholder="Localisation" name="location" id="ville" class="inp" required>
+                <ul id="suggestions" class="suggestions"></ul>
+                <i  id="i" class="fas fa-map-marker-alt "></i>
+                <input  type="text" placeholder="Telephone" name="Telephone" class="inp" required>
+                <i  id="i" class="fas fa-phone"></i>
+                <input type="password" placeholder="Password" name="mdp" class="inp" required>
+                <i  id="i" class="fas fa-lock "></i><br>
+                <input style="margin-bottom: 0;" type="file" placeholder="Profil" name="photo" class="inp" required>
+                <i  id="i" class="fas fa-photo "></i><br>
+                
+
+                <button style="margin-bottom: -50px; margin-top: 15px;"  type="submit" class="bt1" >S'inscrire</button>
+              </form>
+              <form action="{% url 'connexionduuser' %}" method="post" id="for2" style="display: none;">
+                {% csrf_token %}
+                {% if message%}
+        <p style="color:red;">{{ message}}</p>
+{% endif %}
+                
+                {% csrf_token %}
+                <input  type="text" placeholder="Email" name="emailc" class="inp">
+                <i  id="i" class="far fa-envelope "></i>
+                <input type="password" placeholder="Password" name="mdpc" class="inp">
+                <i  id="i" class="fas fa-lock "></i><br>
+                <a href="#" style="text-align: center;margin-left: 50px;color: #b7b7b7;">Forgot your password?</a>
+
+                <button type="submit" class="bt1">Connexion</button>
+              </form>
+            </div>
+    </div>
+    <script>
+const villesCameroun = [
+"Yaoundé","Douala","Bafoussam","Garoua","Bamenda",
+"Maroua","Ngaoundéré","Bertoua","Ebolowa","Kribi",
+"Limbe","Kumba","Dschang","Foumban","Nkongsamba",
+"Edéa","Sangmélima","Meiganga","Wum","Mbalmayo",
+"Mokolo","Tiko","Buea","Yagoua","Batouri"
+];
+
+const input = document.getElementById("ville");
+const suggestions = document.getElementById("suggestions");
+
+input.addEventListener("input", function() {
+    const valeur = this.value.toLowerCase();
+    suggestions.innerHTML = "";
+
+    if (valeur === "") return;
+
+    const resultats = villesCameroun.filter(ville =>
+        ville.toLowerCase().includes(valeur)
+    );
+
+    if (resultats.length === 0) {
+        suggestions.innerHTML = "<li>Ville non disponible</li>";
+        return;
+    }
+
+    resultats.forEach(ville => {
+        const li = document.createElement("li");
+        li.textContent = ville;
+        li.style.cursor = "pointer";
+
+        li.addEventListener("click", function() {
+            input.value = ville;
+            suggestions.innerHTML = "";
+        });
+
+        suggestions.appendChild(li);
+    });
+});
+</script>
+
+    <script>
+        var  i = 0;
+        function suit(){
+            i = i + 1;
+            if(i%2 !== 0 ){
+            document.getElementById("cont2").style.marginLeft= "0";
+            document.getElementById("font").style.marginLeft= "520px";
+            document.getElementById("text1").style.display="none";
+            document.getElementById("text2").style.display="flex";
+            document.getElementById("btn1").style.display="none";
+            document.getElementById("btn2").style.display="block";
+            document.getElementById("img").style.display="none";
+            document.getElementById("img1").style.display="flex";
+            document.getElementById("for1").style.display="none";
+            document.getElementById("for2").style.display="block";
+            document.getElementById("them1").style.display="none";
+            document.getElementById("them2").style.display="block";
+            document.getElementById("par1").style.display="none";
+            document.getElementById("par2").style.display="block";
+            document.getElementById("font").style.backgroundPosition= "right";
+            document.getElementById("font").style.animation= "anim 0.6s ease";
+            }else{
+                document.getElementById("cont2").style.marginLeft= "380px";
+            document.getElementById("font").style.marginLeft= "0";
+            document.getElementById("text1").style.display="flex";
+            document.getElementById("text2").style.display="none";
+            document.getElementById("btn1").style.display="block";
+            document.getElementById("btn2").style.display="none";
+            document.getElementById("img").style.display="flex";
+            document.getElementById("img1").style.display="none";
+            document.getElementById("for1").style.display="block";
+            document.getElementById("for2").style.display="none";
+            document.getElementById("them1").style.display="block";
+            document.getElementById("them2").style.display="none";
+            document.getElementById("par1").style.display="block";
+            document.getElementById("par2").style.display="none";
+            document.getElementById("font").style.backgroundPosition= "left";
+            document.getElementById("font").style.animation= "anim1 0.6s ease";
+            }
+        }
+    </script>
+</body>
+</html>

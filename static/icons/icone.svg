@@ -1,0 +1,21 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  
+  <!-- Fond blanc -->
+  <rect width="512" height="512" rx="80" fill="white"/>
+
+  <!-- Groupe centré -->
+  <g fill="#00665a" transform="translate(156,120)">
+
+    <!-- Fourchette -->
+    <rect x="0" y="0" width="24" height="200"/>
+    <rect x="-12" y="-40" width="12" height="60"/>
+    <rect x="6" y="-40" width="12" height="60"/>
+    <rect x="24" y="-40" width="12" height="60"/>
+
+    <!-- Couteau -->
+    <rect x="120" y="0" width="24" height="200"/>
+    <path d="M120 -40 Q132 -80 144 -40 Z"/>
+
+  </g>
+
+</svg>

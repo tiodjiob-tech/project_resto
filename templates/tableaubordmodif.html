@@ -1,0 +1,405 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tableau de Bord - Restaurant</title>
+    <link rel="stylesheet" href="{% static 'css/tableaubordmodif.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tableaubord.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+
+    <style>
+        #map {
+            height: 500px;
+            width: 90%;
+        }
+    </style>
+</head>
+<body>
+  <div class="popup-overlay" id="popup">
+    <div class="popup-box">
+      <p>Voulez-vous vous déconnecter ?</p>
+      <div class="popup-actions">
+        <button onclick="window.location.href='{% url 'deconnexionduresto' %}'" id="confirmLogout">Oui</button>
+        <button id="cancelLogout">Annuler</button>
+      </div>
+    </div>
+  </div>
+    <div id="controler">
+            <div id="entcontroler">
+                <div id="profil">
+                    <h4>B</h4>
+                    <i class="fas fa-plus"></i>
+                </div>
+                <div id="book0">
+                    <button id="entbook0">
+                        <i id="j" class="fas fa-book-open"></i>
+                        <i id="i" class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div id="connect">
+                    <button style=" padding: 0;" id="entconnect">
+                        <i class="fas fas fa-door-open"></i>
+                        <i class="fas fa-walking"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="control">
+                <div class="control" id="chercher">
+                    <a href="{% url 'bordaccuiel' %}"> <i class="fas fa-home"></i></a>
+                </div>
+                <div class="control" id="notification">
+                    <a href="{% url 'bordnotif' %}"><i class="fas fa-bell" data-count="N"></i><span>N</span> </a>
+                </div>
+                <div   class="control" id="menu">
+                    <a href="{% url 'bordmenu' %}"> <i class="fas fa-book-open"></i></a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordcalendar' %}"> <i class="far fa-calendar-alt"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'borduserf' %}"> <i class="fas fa-user-friends"></i> </a>
+                </div>
+                <div style="color: #fff; border-left: #fff solid 3px; font-size: 25px;" class="control">
+                    <a href="{% url 'bordmodif' %}"> <i class="fas fa-bullhorn"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordbost' %}"><i class="fas fa-rocket"></i> </a>
+                </div>
+            </div>
+        </div>
+  <div class="dashboard">
+    <h1>Gestion du Menu et Information du Restaurant</h1>
+          <!-- Section Menu -->
+    <section class="menu-section">
+      <h2><i class="fas fa-mitten"></i> Menu du Restaurant</h2>
+
+      <div class="menu-actions">
+        <input type="text" id="search" placeholder="Rechercher un plat..." />
+        <button id="toggleView">Vue: Tableau</button>
+      </div>
+      <table id="menuTable">
+        <thead >
+          <tr >
+            <th style="text-align: center;">Nom du plat</th>
+            <th style="text-align: center;">Categorie</th>
+            <th style="text-align: center;">Prix (en FCFA)</th>
+            <th style="text-align: center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="menuBody">
+        {% for p in plats %}
+        <tr>
+          <td>{{p.nom}}</td>
+          <td>{{p.categorie}}</td>
+          <td>{{p.prix}} FCFA</td>
+          <td>
+            <form  method="post" enctype="multipart/form-data" action="">
+              {% csrf_token %}
+              
+        <input type="hidden"  name="id" value="{{p.id}}" />
+          <button onclick=" window.location.href='{% url 'bordmodif' %}'" type="submit"><i class="fas fa-edit"></i> Modifier</button>
+          
+          <button onclick="supprimerPlat(${i})":><i class="fas fa-trash-alt"></i> Supprimer</button></form>
+          </td>
+        </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4">Aucun plat 🍽️ enregistré.</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+
+      <div id="menuCards" class="cards-container hidden" style="display: none;">
+              {% for p in plats %}
+      <div class="card">
+      <div class="image" style="background-image: url('{{ p.image.url }}'); "></div>
+      
+      <h3>{{p.nom}}</h3>
+      <p>Categorie : {{p.categorie}}</p>
+      <p>Prix : {{p.prix}} FCFA</p> <form  method="post" enctype="multipart/form-data" action="">
+              {% csrf_token %}
+              
+        <input type="hidden"  name="id" value="{{p.id}}" />
+          <button onclick=" window.location.href='{% url 'bordmodif' %}'" type="submit"><i class="fas fa-edit"></i> Modifier</button>
+          
+          <button onclick="supprimerPlat(${i})":><i class="fas fa-trash-alt"></i> Supprimer</button></form>
+      </div>
+
+      {% endfor %}
+      </div>
+       {% if pl %}
+      <h2><i class="fas fa-edit"></i> Modifier le plat</h2>
+        <form  method="post" enctype="multipart/form-data" action="{% url 'modifier_plat' pl.id %}">
+      <div class="add-plat">
+                {% csrf_token %}
+        <input type="text" id="platNom" name="nom" value="{{pl.nom}}" placeholder="Nom du plat" />
+        <input type="file" id="photoInput" accept="image/*" />
+        <select type="text" id="platType" value="{{pl.categorie}}" step="0.01" name="categorie" required>
+                        <option value="">-- Choisir une categorie --</option>
+                        <option value="{{pl.categorie}}"> {{pl.categorie}} </option>
+                        <option value="Entrée">Entrée</option>
+                        <option value="Plat">Plat de Resistance</option>
+                        <option value="Dessert">Dessert</option>
+                        <option value="Boisson">Boisson</option>
+                    </select>
+        <select type="text" id="platNom" value="{{pl.type_cuisine}}" step="0.01" name="type" required>
+                        <option value="">-- Choisir un type cuisine --</option>
+                        <option value="{{pl.type_cuisine}}">{{pl.type_cuisine}}</option>
+                        <option  value="Cuisine Locale (l'Ouest)">Cuisine Locale (l'Ouest)</option>
+                        <option  value="Cuisine Locale (Littoral)">Cuisine Locale (Littoral)</option>
+                        <option  value="Cuisine Locale (Nord)">Cuisine Locale (Nord)</option>
+                        <option  value="Cuisine Locale (Sud)">Cuisine Locale (Sud)</option>
+                        <option  value="Cuisine Locale (Est)">Cuisine Locale (Est)</option>
+                        <option  value="Cuisine Locale (Centre)">Cuisine Locale (Centre)</option>
+                        <option  value="Cuisine Creative">Cuisine Creative</option>
+                        <option  value="Chinois">Chinois</option>
+                        <option value="Francais">Francais</option>
+                        <option value="Italien">Italien</option>
+                        <option value="Japonais">Japonais</option>
+                        <option value="Thailandais">Thailandais</option>
+                        <option value="Oriental">Oriental</option>
+                        <option value="Coreen">Coreen</option>
+                    </select>
+        <input type="number" id="platPrix" name="prix" value="{{pl.prix}}" placeholder="Prix" />
+        <br/>
+        <input type="text" id="platPrix" name="description" value="{{pl.description}}" placeholder="Description " />
+        <button  type="submit"     id="ajouterPlat"><i class="fas fa-save"></i> Enregisté le Plat</button>
+      </div>
+            </form>
+            {% endif %}
+    </section>
+    <!-- Section Informations du Restaurant -->
+    <section class="info-section">
+      <h2><i class="fas fa-info-circle"></i> Informations du Restaurant</h2>
+      <div class="info-form">
+        <form action="{% url 'modificationduresto' %}" method="post" enctype="multipart/form-data" {% if resto.Etat == 'inactif' %} style="pointer-events: none; opacity: 0.5;"{% endif %}>
+          {% csrf_token %}
+        <label>Photo de profil :</label>
+        <input type="file" id="photoInput" name="profil" accept="image/*" />
+        <img id="photoPreview" src="{{ resto.profil.url }}" alt="Photo du restaurant" />
+
+        <label>Nom du restaurant :</label>
+        <input type="text" id="nomRestaurant" value="{{ resto.nom }}" name="nom"  placeholder="Nom du restaurant" />
+        
+        <label>Email du restaurant :</label>
+        <input type="text" id="nomRestaurant" value="{{ resto.email }}" name="email"  placeholder="Email du restaurant" />
+        
+        <label>Telephone du restaurant (WhatsApp):</label>
+        <input type="text" id="nomRestaurant" value="{{ resto.tel }}" name="tel"  placeholder="Telephone du restaurant" />
+
+        <label>Lieu :</label>
+        <input type="text" id="lieuRestaurant" value="{{ resto.adresse }}" name="adresse"   placeholder="Ex : Paris, France" />
+        <label>Description :</label>
+        <input type="text" id="lieuRestaurant" value="{{ resto.description }}" name="description"  placeholder="Ex : Restaurant traditionnnel" />
+
+        <label>Nombre de places :</label>
+        <input type="number"  id="nbPlaces"value="{{ resto.place }}" name="place"  min="1" />
+
+        <label>Addition Moyen ( en FCFA ) :</label>
+        <input type="number" id="nbPlacesVip" value="{{ resto.addition_moyen }}"  name="addition"  min="0" />
+        
+        <label>Nombres d'etoiles :</label>
+        <input type="number" id="nbPlacesVip" value="{{ resto.nbre_etoile }}" name="etoile"  min="0" />
+      
+        <label>Reduction ( en %) :</label>
+        <input type="number" id="nbPlacesVip" value="{{ resto.reduction }}" name="reduction"  min="0" />
+        <input type="hidden" id="latitude" name="latitude" value="{{ resto.latitude }}">
+    <input type="hidden" id="longitude" name="longitude" value="{{ resto.longitude }}">
+
+        <div id="map"></div>
+
+        <label>Nombre de types de repas :</label>
+        <input type="number" id="nbTypes" name="nbrs" min="1" max="5" />
+        <div id="typesContainer"></div>
+        <br/>
+         <button ><i class="fa-solid fa-save"></i> Enregistrer </button>
+
+        </form>
+      </div>
+    </section>
+
+
+  </div>
+
+  <script>
+     const logoutBtn = document.getElementById('entconnect');
+const popup = document.getElementById('popup');
+const confirmLogout = document.getElementById('confirmLogout');
+const cancelLogout = document.getElementById('cancelLogout');
+
+logoutBtn.addEventListener('click', () => {
+  popup.classList.add('show');
+});
+
+cancelLogout.addEventListener('click', () => {
+  popup.classList.remove('show');
+});
+
+confirmLogout.addEventListener('click', () => {
+  popup.classList.remove('show');
+  console.log('Déconnecté');
+  // window.location.href = "/logout"; // redirection éventuelle
+});
+    // === Gestion de la photo de profil ===
+const photoInput = document.getElementById("photoInput");
+const photoPreview = document.getElementById("photoPreview");
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = e => (photoPreview.src = e.target.result);
+    reader.readAsDataURL(file);
+  }
+});
+
+// === Gestion des types de repas ===
+const nbTypes = document.getElementById("nbTypes");
+const typesContainer = document.getElementById("typesContainer");
+
+nbTypes.addEventListener("input", () => {
+  typesContainer.innerHTML = "";
+  const n = parseInt(nbTypes.value);
+  for (let i = 0; i < n; i++) {   
+    const select = document.createElement("select");
+    select.name = `cuisine${i}`;
+
+    select.innerHTML =`
+      <option value="">-- Choisir un type --</option>
+      <option  value="Cuisine Locale (l'Ouest)">Cuisine Locale (l'Ouest)</option>
+      <option  value="Cuisine Locale (Littoral)">Cuisine Locale (Littoral)</option>
+      <option  value="Cuisine Locale (Nord)">Cuisine Locale (Nord)</option>
+      <option  value="Cuisine Locale (Sud)">Cuisine Locale (Sud)</option>
+      <option  value="Cuisine Locale (Est)">Cuisine Locale (Est)</option>
+      <option  value="Cuisine Locale (Centre)">Cuisine Locale (Centre)</option>
+      <option  value="Cuisine Creative">Cuisine Creative</option>
+      <option  value="Chinois">Chinois</option>
+      <option value="Francais">Francais</option>
+      <option value="Italien">Italien</option>
+      <option value="Japonais">Japonais</option>
+      <option value="Thailandais">Thailandais</option>
+      <option value="Oriental">Oriental</option>
+      <option value="Coreen">Coreen</option>
+    `;
+    typesContainer.appendChild(select);
+  }
+});
+
+// === Gestion du menu ===
+const plats = [];
+const menuBody = document.getElementById("menuBody");
+const menuTable = document.getElementById("menuTable");
+const menuCards = document.getElementById("menuCards");
+const ajouterPlat = document.getElementById("ajouterPlat");
+const platNom = document.getElementById("platNom");
+const platType = document.getElementById("platType");
+const platPrix = document.getElementById("platPrix");
+const toggleView = document.getElementById("toggleView");
+const search = document.getElementById("search");
+
+let isTableView = true;
+
+function afficherMenu() {
+  // Filtrer selon la recherche
+  const filtre = search.value.toLowerCase();
+  const platsFiltres = plats.filter(p => p.nom.toLowerCase().includes(filtre));
+
+  // Affichage tableau
+  menuBody.innerHTML = "";
+  platsFiltres.forEach((p, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${p.nom}</td>
+      <td>${p.type}</td>
+      <td>${p.prix}€</td>
+      <td>
+        <button onclick="modifierPlat($nb , b{i})">Modifier</button>
+        <button onclick="supprimerPlat(${i})":>Supprimer</button>
+      </td>
+    `;
+    menuBody.appendChild(tr);
+  });
+
+  // Affichage cartes
+  menuCards.innerHTML = "";
+  platsFiltres.forEach((p, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <h3>${p.nom}</h3>
+      <p>Type : ${p.type}</p>
+      <p>Prix : ${p.prix}€</p>:
+      <button onclick="modifier:Plat(${i})">Modifier</button>
+      <button onclick="supprimer:Plat(${i})">Supprimer</button>
+    `;
+    menuCards.appendChild(card);
+  });
+}
+
+
+
+
+toggleView.addEventListener("click", () => {
+  isTableView = !isTableView;
+  toggleView.textContent = isTableView ? "Vue: Tableau" : "Vue: Carte";
+  menuTable.classList.toggle("hidden", !isTableView);
+  menuCards.classList.toggle("hidden", isTableView);
+    if(!isTableView){
+      menuTable.style.display = "none";
+      menuCards.style.display = "flex";
+    }else{
+      menuCards.style.display = "none";
+      menuTable.style.display = "inline-table";
+    }
+});
+
+search.addEventListener("input", afficherMenu);
+
+
+
+
+  </script>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+    // Récupérer valeurs backend
+    var lat = parseFloat(document.getElementById("latitude").value);
+    var lng = parseFloat(document.getElementById("longitude").value);
+
+    // Initialiser la carte
+    var map = L.map('map').setView([lat, lng], 13);
+
+    // Ajouter fond de carte
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // Ajouter marqueur draggable
+    var marker = L.marker([lat, lng], {
+        draggable: true
+    }).addTo(map);
+
+    // Quand on déplace le marqueur
+    marker.on('dragend', function (e) {
+        var position = marker.getLatLng();
+
+        document.getElementById("latitude").value = position.lat;
+        document.getElementById("longitude").value = position.lng;
+
+        console.log("Nouvelle position :", position.lat, position.lng);
+    });
+
+</script>
+
+</body>
+</html>

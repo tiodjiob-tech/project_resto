@@ -1,0 +1,230 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Découverte de Restaurants</title>
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="stylesheet" href="{% static 'css/autreResto.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+    
+<style>
+    /* Reset minimal */
+   
+</style>
+</head>
+<body>
+<div id="ent">
+<h1><i class="fas fa-store"></i> Trouvez un  restaurant similaires</h1>
+
+<div class="filters">
+    <input type="text" id="searchInput" placeholder="Rechercher un restaurant...">
+    <select id="cuisineFilter">
+        <option value="">Toutes les cuisines</option>
+        <option value="Française">Française</option>
+        <option value="Italienne">Italienne</option>
+        <option value="Japonaise">Japonaise</option>
+        <option value="Asiatique">Asiatique</option>
+    </select>
+    <select id="regionFilter">
+        <option value="">Toutes les régions</option>
+        <option value="Douala">Douala</option>
+        <option value="Yaoundé">Yaoundé</option>
+        <option value="Limbe">Limbe</option>
+    </select>
+    <select id="priceFilter">
+        <option value="">Tous les prix</option>
+        <option value="2000">≤ 2000 FCFA</option>
+        <option value="5000">≤ 5000 FCFA</option>
+        <option value="10000">≤ 10000 FCFA</option>
+    </select>
+    <select id="sortFilter">
+        <option value="">Trier par</option>
+        <option value="rating">Note décroissante</option>
+        <option value="price">Prix croissant</option>
+    </select>
+    <button id="resetFilters">Réinitialiser</button>
+</div>
+</div>
+{% for r in rest %}
+    <div onclick="window.location.href='{% url 'presentationRestaurant' r.id %}'" class="card" data-name="{{ r.nom }}" data-cuisine="Française" data-region="{{ r.adresse }}" data-price="{{ r.addition_moyen }}" data-rating="{{ r.moyenne_note |floatformat:1 }}">
+        <img src="{{ r.profil.url }}" alt="{{ r.nom }}">
+        <div class="card-content">
+            <h2>{{ r.nom }}</h2>
+            <p><i class="fas fa-map-marked-alt"></i> Lieu : <b>{{ r.adresse }}</b></p>
+            <p><i class="fas fa-cocktail"></i> Type de cuisine : <b> Française</b></p>
+            <p>Note moyenne : <span class="badge rating"><b><i class="fas fa-utensils"></i> {{ r.moyenne_note |floatformat:1 }}</b></span></p>
+            <p><i class="far fa-money-bill-alt"></i> Prix moyen : <span class="badge price">{{ r.addition_moyen }} FCFA</span></p>
+        </div>
+    </div>
+    {% endfor %}
+<div class="container" id="cardsContainer">
+    <!-- Cartes dans le HTML -->
+    
+    {% comment %} <div class="card" data-name="Pizza Bella" data-cuisine="Italienne" data-region="Provence-Alpes-Côte d'Azur" data-price="20" data-rating="4.2">
+        <img src="{% static 'img/3.jpg' %}" alt="Pizza Bella">
+        <div class="card-content">
+            <h2>Pi Bella</h2>
+            <p>Lieu : Provence-Alpes-Côte d'Azur, Nice, Centre-ville</p>
+            <p>Type de cuisine : Italienne</p>
+            <p>Note moyenne : <span class="badge rating">4.2</span></p>
+            <p>Prix moyen : <span class="badge price">20€</span></p>
+        </div>
+    </div>
+    <div class="card" data-name="Pizza Bella" data-cuisine="Italienne" data-region="Provence-Alpes-Côte d'Azur" data-price="20" data-rating="4.2">
+        <img src="{% static 'img/5.jpg' %}" alt="Pizza Bella">
+        <div class="card-content">
+            <h2>Pizza Bella</h2>
+            <p>Lieu : Provence-Alpes-Côte d'Azur, Nice, Centre-ville</p>
+            <p>Type de cuisine : Italienne</p>
+            <p>Note moyenne : <span class="badge rating">4.2</span></p>
+            <p>Prix moyen : <span class="badge price">20€</span></p>
+        </div>
+    </div>
+    <div class="card" data-name="Pizza Bella" data-cuisine="Italienne" data-region="Provence-Alpes-Côte d'Azur" data-price="20" data-rating="4.2">
+        <img src="3.JPG" alt="Pizza Bella">
+        <div class="card-content">
+            <h2>Pizza Bella</h2>
+            <p>Lieu : Provence-Alpes-Côte d'Azur, Nice, Centre-ville</p>
+            <p>Type de cuisine : Italienne</p>
+            <p>Note moyenne : <span class="badge rating">4.2</span></p>
+            <p>Prix moyen : <span class="badge price">20€</span></p>
+        </div>
+    </div>
+    <div class="card" data-name="Pizza Bella" data-cuisine="Italienne" data-region="Provence-Alpes-Côte d'Azur" data-price="20" data-rating="4.2">
+        <img src="3.JPG" alt="Pizza Bella">
+        <div class="card-content">
+            <h2>Pizza Bella</h2>
+            <p>Lieu : Provence-Alpes-Côte d'Azur, Nice, Centre-ville</p>
+            <p>Type de cuisine : Italienne</p>
+            <p>Note moyenne : <span class="badge rating">4.2</span></p>
+            <p>Prix moyen : <span class="badge price">20€</span></p>
+        </div>
+    </div>
+    <div class="card" data-name="Pizza Bella" data-cuisine="Italienne" data-region="Provence-Alpes-Côte d'Azur" data-price="20" data-rating="4.2">
+        <img src="3.JPG" alt="Pizza Bella">
+        <div class="card-content">
+            <h2>Pizza Bella</h2>
+            <p>Lieu : Provence-Alpes-Côte d'Azur, Nice, Centre-ville</p>
+            <p>Type de cuisine : Italienne</p>
+            <p>Note moyenne : <span class="badge rating">4.2</span></p>
+            <p>Prix moyen : <span class="badge price">20€</span></p>
+        </div>
+    </div>
+    <div class="card" data-name="Pizza Bella" data-cuisine="Italienne" data-region="Provence-Alpes-Côte d'Azur" data-price="20" data-rating="4.2">
+        <img src="3.JPG" alt="Pizza Bella">
+        <div class="card-content">
+            <h2>Pizza Bella</h2>
+            <p>Lieu : Provence-Alpes-Côte d'Azur, Nice, Centre-ville</p>
+            <p>Type de cuisine : Italienne</p>
+            <p>Note moyenne : <span class="badge rating">4.2</span></p>
+            <p>Prix moyen : <span class="badge price">20€</span></p>
+        </div>
+    </div>
+
+    <div class="card" data-name="Sushi Zen" data-cuisine="Japonaise" data-region="Île-de-France" data-price="35" data-rating="4.8">
+        <img src="https://source.unsplash.com/300x180/?sushi" alt="Sushi Zen">
+        <div class="card-content">
+            <h2>Sushi Zen</h2>
+            <p>Lieu : Île-de-France, Boulogne-Billancourt, Quartier Nord</p>
+            <p>Type de cuisine : Japonaise</p>
+            <p>Note moyenne : <span class="badge rating">4.8</span></p>
+            <p>Prix moyen : <span class="badge price">35€</span></p>
+        </div>
+    </div>
+
+    <div class="card" data-name="Wok Express" data-cuisine="Asiatique" data-region="Auvergne-Rhône-Alpes" data-price="25" data-rating="4.3">
+        <img src="https://source.unsplash.com/300x180/?asian-food" alt="Wok Express">
+        <div class="card-content">
+            <h2>Wok Express</h2>
+            <p>Lieu : Auvergne-Rhône-Alpes, Lyon, Part-Dieu</p>
+            <p>Type de cuisine : Asiatique</p>
+            <p>Note moyenne : <span class="badge rating">4.3</span></p>
+            <p>Prix moyen : <span class="badge price">25€</span></p>
+        </div>
+    </div> {% endcomment %}
+</div>
+<footer>
+            <p><i class="far fa-copyright"></i> 2026 FOOD WARD TOUS DROITS RESERVES</p><p>Contactez-nous sur <i class="fab fa-facebook"></i> <i class="fab fa-instagram"></i> <i class="fab fa-youtube"></i> <i class="fab fa-twitter"></i></p>
+        </footer>
+<script>
+// Stocke toutes les cartes d'origine
+const originalCards = Array.from(document.querySelectorAll('.card'));
+
+// Fonction pour filtrer et trier les cartes
+function filterCards() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const cuisine = document.getElementById('cuisineFilter').value;
+    const region = document.getElementById('regionFilter').value;
+    const price = document.getElementById('priceFilter').value;
+    const sort = document.getElementById('sortFilter').value;
+
+    let filtered = originalCards.filter(card => {
+        const name = card.dataset.name.toLowerCase();
+        const c = card.dataset.cuisine;
+        const r = card.dataset.region;
+        const p = parseInt(card.dataset.price);
+        return name.includes(search) &&
+               (cuisine === "" || c === cuisine) &&
+               (region === "" || r === region) &&
+               (price === "" || p <= parseInt(price));
+    });
+
+    // Tri
+    if(sort === "rating"){
+        filtered.sort((a,b) => parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating));
+    } else if(sort === "price"){
+        filtered.sort((a,b) => parseInt(a.dataset.price) - parseInt(b.dataset.price));
+    }
+
+    const container = document.getElementById('cardsContainer');
+    container.innerHTML = "";
+    filtered.forEach(card => container.appendChild(card));
+}
+
+// Réinitialiser les filtres correctement
+function resetFilters(){
+    document.getElementById('searchInput').value = "";
+    document.getElementById('cuisineFilter').value = "";
+    document.getElementById('regionFilter').value = "";
+    document.getElementById('priceFilter').value = "";
+    document.getElementById('sortFilter').value = "";
+
+    // Affiche toutes les cartes originales
+    const container = document.getElementById('cardsContainer');
+    container.innerHTML = "";
+    originalCards.forEach(card => container.appendChild(card));
+}
+
+// Event listeners
+document.getElementById('searchInput').addEventListener('input', filterCards);
+document.getElementById('cuisineFilter').addEventListener('change', filterCards);
+document.getElementById('regionFilter').addEventListener('change', filterCards);
+document.getElementById('priceFilter').addEventListener('change', filterCards);
+document.getElementById('sortFilter').addEventListener('change', filterCards);
+document.getElementById('resetFilters').addEventListener('click', resetFilters);
+
+// Afficher toutes les cartes au départ
+resetFilters();
+
+const head = document.querySelector('#ent');
+
+window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    if(scrollY !== 0 ){
+        head.style.boxShadow = "2px 5px 8px rgba(89, 88, 88, 0.15)";
+    }else if(scrollY === 0){
+        head.style.boxShadow = "0px 0px 0px rgba(89, 88, 88, 0)";
+    }
+    
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,135 @@
+        body {
+    font-family: Arial;
+}
+#body{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: url(../img/b.png);
+    background-position: center;
+    background-size: cover;
+    z-index: 1000;
+}
+.otp-container {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    width: 350px;
+    margin: 100px auto;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    
+}
+
+.otp-inputs {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
+.otp {
+    width: 45px;
+    height: 55px;
+    font-size: 22px;
+    text-align: center;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.otp:focus {
+    border-color: #00665a;
+    transform: scale(1.1);
+    outline: none;
+}
+
+button {
+    background: #00665a;
+    color: white;
+    border: none;
+    padding: 12px;
+    width: 100%;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: linear-gradient(135deg,#00556b, #009f7a);
+    color: #ffffff;
+    }
+.bubbles {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: -1200;
+}
+
+/* Style des bulles */
+.bubbles span {
+  position: absolute;
+  display: block;
+  width: 130px;
+  height: 130px;
+  background:linear-gradient(165deg,rgba(51, 174, 162, 0.95),rgba(1, 82, 74, 0.95),rgba(46, 177, 164, 0.95));
+  border-radius: 50%;
+  bottom: -50px;
+  animation: rise 10s linear infinite;
+  left: calc(var(--i) * 1%);
+  animation-duration: calc(5s + var(--i) * 0.5s);
+  animation-delay: calc(var(--i) * -0.5s);
+}
+
+/* Animation de montée */
+@keyframes rise {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-100vh) scale(0.5);
+    opacity: 0;
+  }
+}
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    color: #00665a;
+}
+
+#message {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+/* ❌ Animation erreur */
+.shake {
+    animation: shake 0.4s;
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+    100% { transform: translateX(0); }
+}
+
+/* ✅ Animation succès */
+.success {
+    animation: successAnim 0.5s;
+    border: 2px solid #28a745;
+}
+
+@keyframes successAnim {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}

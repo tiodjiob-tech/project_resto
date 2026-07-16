@@ -1,0 +1,205 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vérification</title>
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="stylesheet" href="{% static 'css/verification.css' %}">
+    <style>
+
+    </style>
+</head>
+    <div class="bubbles">
+    <!-- Génération de bulles -->
+    <span style="--i:5;"></span>
+    <span style="--i:10;"></span>
+    <span style="--i:15;"></span>
+    <span style="--i:20;"></span>
+    <span style="--i:25;"></span>
+    <span style="--i:30;"></span>
+    <span style="--i:35;"></span>
+    <span style="--i:40;"></span>
+    <span style="--i:45;"></span>
+    <span style="--i:50;"></span>
+    <span style="--i:55;"></span>
+    <span style="--i:60;"></span>
+    <span style="--i:65;"></span>
+    <span style="--i:70;"></span>
+    <span style="--i:75;"></span>
+    <span style="--i:80;"></span>
+    <span style="--i:85;"></span>
+    <span style="--i:90;"></span>
+    <span style="--i:95;"></span>
+    <span style="--i:100;"></span>
+    <span style="--i:105;"></span>
+    <span style="--i:110;"></span>
+    <span style="--i:115;"></span>
+    <span style="--i:120;"></span>
+    <span style="--i:125;"></span>
+    <span style="--i:130;"></span>
+    <span style="--i:135;"></span>
+    <span style="--i:140;"></span>
+    <span style="--i:145;"></span>
+    <span style="--i:150;"></span>
+  </div>
+<body id="body">
+
+<div class="box">
+
+<div class="otp-container">
+
+    <button class="back-btn" onclick="history.back()">← Retour</button>
+
+    <h2><i class="fa-solid fa-street-view"></i>  Vérification</h2>
+    <p>Entrez le code envoyé par votre email</p>
+
+    <form method="POST" id="otpForm">
+        {% csrf_token %}
+
+        <div class="otp-inputs" id="otpBox">
+            <input type="text" maxlength="1" class="otp">
+            <input type="text" maxlength="1" class="otp">
+            <input type="text" maxlength="1" class="otp">
+            <input type="text" maxlength="1" class="otp">
+            <input type="text" maxlength="1" class="otp">
+            <input type="text" maxlength="1" class="otp">
+        </div>
+
+        <input type="hidden" name="code" id="fullCode">
+    </form>
+
+    <p id="message"></p>
+
+    <p id="timer">Renvoyer dans 60s</p>
+    <button id="resendBtn" disabled><i class="fa-solid fa-sync"></i> Renvoyer</button>
+
+</div>
+<script>
+    let timeLeft = 60;
+let btn = document.getElementById("resendBtn");
+let timerText = document.getElementById("timer");
+
+function startTimer() {
+    btn.disabled = true;
+
+    let countdown = setInterval(() => {
+        timeLeft--;
+        timerText.innerText = "Renvoyer dans " + timeLeft + "s";
+
+        if (timeLeft <= 0) {
+            clearInterval(countdown);
+            btn.disabled = false;
+            timerText.innerText = "Vous pouvez renvoyer";
+        }
+    }, 1000);
+}
+
+startTimer();
+
+btn.addEventListener("click", () => {
+    fetch("/CLIENTS/renvoyer-code/")
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "success") {
+            timeLeft = 60;
+            startTimer();
+        } else {
+            alert(data.message);
+        }
+    });
+});
+
+    const inputs = document.querySelectorAll(".otp");
+const hiddenInput = document.getElementById("fullCode");
+const form = document.getElementById("otpForm");
+const otpBox = document.getElementById("otpBox");
+const message = document.getElementById("message");
+
+// 👉 Auto focus + saisie
+inputs.forEach((input, index) => {
+    input.addEventListener("input", () => {
+        if (input.value.length === 1 && index < inputs.length - 1) {
+            inputs[index + 1].focus();
+        }
+        updateCode();
+    });
+
+    input.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && input.value === "" && index > 0) {
+            inputs[index - 1].focus();
+        }
+    });
+});
+
+// 👉 Coller code
+inputs[0].addEventListener("paste", (e) => {
+    let paste = e.clipboardData.getData("text").slice(0,6);
+    inputs.forEach((input, i) => {
+        input.value = paste[i] || "";
+    });
+    updateCode();
+});
+
+// 👉 Construire code + auto validation
+function updateCode() {
+    let code = "";
+    inputs.forEach(input => code += input.value);
+    hiddenInput.value = code;
+
+    // 🔥 validation auto si 6 chiffres
+    if (code.length === 6) {
+        verifierCode(code);
+    }
+}
+
+// 👉 Vérification AJAX
+function verifierCode(code) {
+    fetch("/CLIENTS/verifier-code/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({ code: code })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "success") {
+            successAnim();
+        } else {
+            errorAnim(data.message);
+        }
+    });
+}
+
+// ❌ erreur
+function errorAnim(msg) {
+    otpBox.classList.add("shake");
+    message.style.color = "red";
+    message.innerText = msg;
+
+    setTimeout(() => {
+        otpBox.classList.remove("shake");
+        inputs.forEach(input => input.value = "");
+        inputs[0].focus();
+    }, 500);
+}
+
+// ✅ succès
+function successAnim() {
+    otpBox.classList.add("success");
+    message.style.color = "green";
+    message.innerText = "✔ Vérification réussie";
+
+    setTimeout(() => {
+        window.location.href = "/CLIENTS/connexionUser/";
+    }, 1000);
+}
+</script>
+</div>
+
+</body>
+</html>

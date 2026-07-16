@@ -1,0 +1,301 @@
+/* Réutilisation des variables de dashboard-style.css */
+
+.section-container {
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    margin-bottom: 30px;
+}
+
+/* --- Calendrier --- */
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+.calendar-header button {
+    padding: 8px 15px;
+    background: #f4f4f4;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+.full-width-grid {
+    grid-column: 1 / 8; /* Permet à la section des jours d'utiliser 7 colonnes */
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+.day-name {
+    background-color: #ecf0f1;
+    padding: 10px 5px;
+    font-weight: bold;
+    color: var(--text-dark);
+}
+.calendar-day {
+    padding: 15px 5px;
+    border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    height: 100px; /* Donne de l'espace pour les résas */
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    text-align: left;
+    font-size: 0.9em;
+}
+.calendar-day:hover {
+    background-color: #f9f9f9;
+}
+.calendar-day.inactive {
+    background-color: #fafafa;
+    color: #ccc;
+    cursor: default;
+}
+.calendar-day span {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+.reservation-count {
+    background-color: var(--primary-color);
+    color: white;
+    font-weight: bold;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    text-align: center;
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 0.7em;
+}
+
+/* --- Formulaires --- */
+.simple-form {
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+}
+.simple-form .form-group {
+    flex-grow: 1;
+}
+.simple-form input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 100%;
+}
+.btn-primary { /* Réutilisation du style du dashboard-style */
+    background-color: var(--primary-color);
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* --- Horaires --- */
+.schedule-entry {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 0;
+    border-bottom: 1px dashed #eee;
+}
+.schedule-entry:last-child {
+    border-bottom: none;
+}
+.schedule-day-label {
+    width: 100px;
+    font-weight: bold;
+}
+.schedule-entry input[type="time"] {
+    width: 80px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.schedule-entry input[type="checkbox"] {
+    width: auto;
+    margin-right: 10px;
+}
+.btn-save-schedule {
+    margin-top: 20px;
+    background-color: var(--success-color);
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+ .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-top: 10px;
+}
+
+.day-name, .calendar-day {
+    padding: 10px;
+    text-align: center;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.day-name {
+    background-color: #f0f0f0;
+    font-weight: bold;
+}
+
+.calendar-day.today {
+    background-color: #149384;
+    color: white;
+    font-weight: bold;
+}
+
+.calendar-day.disabled {
+    background-color: #eee;
+    color: #999;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.calendar-day.clickable {
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.calendar-day.clickable:hover {
+    background-color: #d0eaff5f;
+}
+
+.calendar-day.empty {
+    background-color: transparent;
+    border: none;
+}
+.calendar-day.selected {
+    background-color: #00665a;
+    color: white;
+    box-shadow: 0 0 10px #27b6a576;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+
+
+.schedule-container{
+    max-width: 100%;
+    margin:40px auto;
+    background:white;
+    padding:30px;
+    border-radius:16px;
+    box-shadow:0 10px 40px rgba(0,0,0,0.08);
+}
+
+.schedule-container h2{
+    font-size:22px;
+    margin-bottom:25px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+/* LIGNE */
+.day-row{
+    display:flex;
+    align-items:center;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:10px;
+    transition:0.3s;
+}
+
+.day-row:hover{
+    background:#f7faf9;
+}
+
+/* JOUR */
+.day-info{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:140px;
+    margin-right:20px;
+}
+
+.day-name{
+    font-weight:bold;
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+
+/* BLOCS */
+.time-block{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:#f9f9f9;
+    padding:10px;
+    border-radius:10px;
+    
+    margin-right:50px;
+}
+
+.label{
+    font-size:13px;
+    color:#555;
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+
+/* INPUT */
+input[type="time"]{
+    border:none;
+    padding:6px;
+    border-radius:6px;
+    background:white;
+    box-shadow:0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* ICONES */
+.time-block i{
+    color:#00665a;
+}
+
+/* BOUTON */
+.save-btn{
+    margin-top:20px;
+    padding:12px 20px;
+    background:linear-gradient(135deg,#00665a,#00a896);
+    color:white;
+    border:none;
+    border-radius:10px;
+    font-size:15px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    transition:0.3s;
+}
+
+.save-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 20px rgba(0,0,0,0.15);
+}
+
+/* DISABLED */
+input:disabled{
+    opacity:0.5;
+}

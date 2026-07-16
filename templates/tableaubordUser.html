@@ -1,0 +1,336 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-g">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Restaurant</title>
+    <link rel="stylesheet" href="{% static 'css/tableaubordUser.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+</head>
+<body>
+ <div class="popup-overlay" id="popup">
+    <div class="popup-box">
+      <p>Voulez-vous vous déconnecter ?</p>
+      <div class="popup-actions">
+        <button onclick="window.location.href='{% url 'deconnexionduresto' %}'" id="confirmLogout">Oui</button>
+        <button id="cancelLogout">Annuler</button>
+      </div>
+    </div>
+  </div>
+    <div id="controler">
+            <div id="entcontroler">
+                <div id="profil">
+                    <h4>B</h4>
+                    <i class="fas fa-plus"></i>
+                </div>
+                <div id="book0">
+                    <button id="entbook0">
+                        <i id="j" class="fas fa-book-open"></i>
+                        <i id="i" class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div id="connect">
+                    <button id="entconnect">
+                        <i class="fas fas fa-door-open"></i>
+                        <i class="fas fa-walking"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="control">
+                <div  class="control" id="chercher">
+                    <a href="{% url 'bordaccuiel' %}"> <i class="fas fa-home"></i></a>
+                </div>
+                <div class="control" id="notification">
+                    <a href="{% url 'bordnotif' %}"><i class="fas fa-bell" data-count="N"></i><span>N</span> </a>
+                </div>
+                <div class="control" id="menu">
+                    <a href="{% url 'bordmenu' %}"> <i class="fas fa-book-open"></i></a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordcalendar' %}"> <i class="far fa-calendar-alt"></i> </a>
+                </div>
+                <div style="color: #fff; border-left: #fff solid 3px; font-size: 25px;" class="control">
+                    <a href="{% url 'borduserf' %}"> <i class="fas fa-user-friends"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordmodif' %}"> <i class="fas fa-bullhorn"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordbost' %}"><i class="fas fa-rocket"></i> </a>
+                </div>
+            </div>
+        </div>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>Gérez Réservations et vos Commandes</h1>
+            <div class="search-container">
+                <input type="search" id="searchInput" placeholder="Rechercher un utilisateur...">
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="reservations">Réservations</button>
+                <button class="tab-btn" data-tab="orders">Commandes</button>
+            </div>
+
+            <div id="reservations" class="tab-content active">
+                <h2>Réservations Actuelles</h2>
+                
+                           {% if message %}  <span class="status-badge status-pending">{{ message }} </span>{% endif %}
+                <ul class="item-list" id="reservationList">
+                    {% for r in reser %}
+                    <li class="list-item" data-user-id="{{ r.user.id }}">
+                         <div class="item-info">
+                            <span class="user-name">{{ r.nom }}</span>
+                            <span class="item-details">Table {% for t in table %} {% if t == r.tables %}{{ t.numero }}{% endif %}{% endfor %}    pour {{ r.nbr_personne }} - le {{ r.date|date:"d F Y"  }} de {{ r.heure_d|date:"H:i" }} à {{ r.heure_f|date:"H:i" }}</span>
+                        </div>
+                        <div class="item-status">
+                            <span class="status-badge status-pending">{{ r.statut }}</span>
+                        </div>
+                        <div class="item-actions">
+                            <button onclick="window.location.href='{% url 'accepter_reservation' r.id %}'" class="action-btn accept-btn">Accepter</button>
+                            <button onclick="window.location.href='{% url 'refuser_reservation' r.id %}'" class="action-btn refuse-btn">Refuser</button>
+                            <button onclick="openChat('{{ r.resto.nom }}')" class="action-btn chat-btn">Causer</button>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li class="list-item">
+                        <p>Aucune réservation en attente <i class="fa-solid fa-chair"></i> <i class="fa-solid  fa-walking"></i>0.</p>
+                    </li>
+                    {% endfor %}
+                    {% comment %} <li class="list-item" data-user-id="2">
+                        <div class="item-info">
+                            <span class="user-name">Marie Claire</span>
+                            <span class="item-details">Table pour 2 - 20:00</span>
+                        </div>
+                        <div class="item-status">
+                            <span class="status-badge status-accepted">Accepté</span>
+                        </div>
+                        <div class="item-actions">
+                            <button class="action-btn chat-btn">Causer</button>
+                        </div>
+                    </li> {% endcomment %}
+                </ul>
+            </div>
+
+            <div id="orders" class="tab-content">
+                <h2>Commandes en Cours</h2>
+                <ul class="item-list" id="orderList">
+                    <li class="list-item" data-user-id="3">
+                        <div class="item-info">
+                            <span class="user-name">Paul Martin</span>
+                            <span class="item-details">Commande #1023 (À emporter)</span>
+                        </div>
+                        <div class="item-status">
+                            <span class="status-badge status-pending">En attente</span>
+                        </div>
+                        <div class="item-actions">
+                            <button class="action-btn accept-btn">Accepter</button>
+                            <button class="action-btn refuse-btn">Refuser</button>
+                            <button class="action-btn chat-btn">Causer</button>
+                        </div>
+                    </li>
+                     <li class="list-item" data-user-id="1">
+                        <div class="item-info">
+                            <span class="user-name">Jean Dupont</span>
+                            <span class="item-details">Commande #1024 (Livraison)</span>
+                        </div>
+                        <div class="item-status"><span class="status-badge status-refused">Refusé</span>
+                        </div>
+                        <div class="item-actions">
+                            <button class="action-btn chat-btn">Causer</button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </main>
+    </div>
+
+    <div id="chatModal" class="chat-modal">
+        <div class="chat-header">
+            <h3 id="chatUserName">Causer avec...</h3>
+            <button id="closeChatBtn" class="close-btn">&times;</button>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <p class="message received">Bonjour ! J'ai une question sur ma réservation.</p>
+            <p class="message sent">Bonjour, je vous écoute.</p>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="chatInput" placeholder="Écrivez votre message...">
+            <button id="sendChatBtn">Envoyer</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+    const statusBadges = document.querySelectorAll('.status-badge');
+    statusBadges.forEach(statusBadge => {
+        if (statusBadge.textContent === 'Acceptée') {
+            statusBadge.className = 'status-badge status-accepted';
+        } else if (statusBadge.textContent === 'Refusée') {
+            statusBadge.className = 'status-badge status-refused';
+        }
+    });
+});
+        // Attend que le DOM (la page HTML) soit entièrement chargé
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- 1. GESTION DES ONGLETS ---
+    const tabs = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            // Récupère l'ID du contenu cible (ex: "reservations")
+            const targetId = tab.dataset.tab;
+            const targetContent = document.getElementById(targetId);
+
+            // Enlève 'active' de tous les onglets et contenus
+            tabs.forEach(t => t.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+
+            // Ajoute 'active' à l'onglet cliqué et au contenu correspondant
+            tab.classList.add('active');
+            targetContent.classList.add('active');
+        });
+    });
+
+    // --- 2. GESTION DE LA RECHERCHE ---
+    const searchInput = document.getElementById('searchInput');
+    const allListItems = document.querySelectorAll('.list-item');
+
+    searchInput.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+
+        allListItems.forEach(item => {
+            // Trouve le nom de l'utilisateur dans l'élément
+            const userName = item.querySelector('.user-name').textContent.toLowerCase();
+            
+            // Affiche ou cache l'élément en fonction de la correspondance
+            if (userName.includes(searchTerm)) {
+                item.style.display = 'flex'; // 'flex' car on utilise flexbox
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    });
+
+    // --- 3. GESTION DES ACTIONS (ACCEPTER, REFUSER, CHAT) ---
+    // On utilise la "délégation d'événements" pour écouter les clics sur les listes
+    const itemLists = document.querySelectorAll('.item-list');
+
+    itemLists.forEach(list => {
+        
+        list.addEventListener('click', (e) => {
+            const target = e.target; // L'élément cliqué
+            
+            // Trouve l'élément .list-item parent le plus proche
+            const listItem = target.closest('.list-item');
+            if (!listItem) return; // Si on clique ailleurs, on ne fait rien
+
+            // --- Action: ACCEPTER ---
+            if (target.classList.contains('accept-btn')) {
+                const statusBadge = listItem.querySelector('.status-badge');
+                
+                statusBadge.textContent = 'Accepté';
+                statusBadge.className = 'status-badge status-accepted'; // Remplace les classes
+                
+                // On pourrait aussi cacher les boutons d'action
+                // target.style.display = 'none';
+                // listItem.querySelector('.refuse-btn').style.display = 'none';
+                console.log(`ID ${listItem.dataset.userId} accepté.`);
+            }
+
+            // --- Action: REFUSER ---
+            if (target.classList.contains('refuse-btn')) {
+                const statusBadge = listItem.querySelector('.status-badge');
+                
+                statusBadge.textContent = 'Refusé';
+                statusBadge.className = 'status-badge status-refused';
+                
+                // target.style.display = 'none';
+                // listItem.querySelector('.accept-btn').style.display = 'none';
+                console.log(`ID ${listItem.dataset.userId} refusé.`);
+            }
+
+            // --- Action: CHAT ---
+            if (target.classList.contains('chat-btn')) {
+                openChat(listItem);
+            }
+        });
+    });
+
+          
+    // --- 4. GESTION DE LA FENÊTRE DE CHAT ---
+    const chatModal = document.getElementById('chatModal');
+    const closeChatBtn = document.getElementById('closeChatBtn');
+    const chatUserName = document.getElementById('chatUserName');
+
+    function openChat(listItem) {
+        // Récupère le nom de l'utilisateur
+        const userName = listItem.querySelector('.user-name').textContent;
+        
+        // Met à jour le titre du chat
+        chatUserName.textContent =
+        `Causer avec ${userName}`;
+        
+        // Affiche le chat avec l'animation CSS
+        chatModal.classList.add('visible');
+        
+        // (Dans une vraie app, ici on chargerait l'historique des messages)
+        console.log(`Ouverture du chat pour l'utilisateur ID ${listItem.dataset.userId}`);
+    }
+
+    // Fermer le chat en cliquant sur la croix
+    closeChatBtn.addEventListener('click', () => {
+        chatModal.classList.remove('visible');
+    });
+
+    // (Bonus: Simulation d'envoi de message)
+    const sendChatBtn = document.getElementById('sendChatBtn');
+    const chatInput = document.getElementById('chatInput');
+    const chatBody = document.getElementById('chatBody');
+
+    sendChatBtn.addEventListener('click', () => {
+        const messageText = chatInput.value;
+        if (messageText.trim() === '') return; // Ne pas envoyer de message vide
+
+        // Crée un nouvel élément de message
+        const messageElement = document.createElement('p');
+        messageElement.classList.add('message', 'sent'); // C'est un message "envoyé"
+        messageElement.textContent = messageText;
+        
+        // Ajoute le message au corps du chat
+        chatBody.appendChild(messageElement);
+        
+        // Vide l'input et scroll en bas
+        chatInput.value = '';
+        chatBody.scrollTop = chatBody.scrollHeight;
+    });
+
+});
+const logoutBtn = document.getElementById('entconnect');
+const popup = document.getElementById('popup');
+const confirmLogout = document.getElementById('confirmLogout');
+const cancelLogout = document.getElementById('cancelLogout');
+
+logoutBtn.addEventListener('click', () => {
+  popup.classList.add('show');
+});
+
+cancelLogout.addEventListener('click', () => {
+  popup.classList.remove('show');
+});
+
+
+    </script>
+</body>
+</html>

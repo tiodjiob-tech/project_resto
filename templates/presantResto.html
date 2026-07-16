@@ -1,0 +1,938 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+        {% load custom_tags %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ restoe.nom }} | Restaurant à Paris</title>
+    <link rel="stylesheet" href="{% static 'css/presantResto.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+   <style>
+    
+  </style> 
+</head>
+<body style="background-color: #fff;">
+
+<header>
+        
+        <div id="entete2">
+            <div id="ent1">
+                <h3>FOOD WARS <i class="fas fa-utensils"></i></h3>
+            </div>
+            <form id="form" action="#" method="">
+                   <div id="recherche1">
+                    <div id="p1">
+                        <i class="fas  fa-map-marker-alt"></i>
+                        <input type="text" name="local1" id="inp1" class="inp" value="Douala" placeholder="region, ville">
+                    </div>
+                    <div id="p2">
+                        <i class="fas  fa-search"></i>
+                        <input type="text" name="local1" id="inp2" class="inp" placeholder="Cuisine, Nom du restaurant">
+                    </div>
+                    <div id="p3"><button>RECHERCHE</button></div>
+                   </div>
+                   </form>
+            {% if request.session.user_id %}
+                
+                <div id="ent2">
+                <div class="et"><a href="{% url 'bordusers' %}"><i id="et" class="fas fa-user-circle" ></i></a></div>
+                <a href="{% url 'deconnexionduuser' %}"><button id="btn"><i class="fas fa-user-circle" ></i> DECONNEXION</button></a></div>
+                  {% else %}
+            <div id="ent2">
+                <button id="bnn"><i class="fas fas fa-mobile-alt" ></i> TELECHARGER L'APPLICATION</button>
+                
+                <a href="{% url 'connexionUser' %}"><button id="btn"><i class="fas fa-user-circle" ></i> CONNEXION</button></a>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+<h1 style="margin-top: 100px;">🍷 {{ restoe.nom }}</h1>
+<div  class="container">
+
+  <!-- SECTION GAUCHE -->
+  <div class="left-section fade-in">
+   
+<div class="gallery-container">
+    <!-- Partie visible -->
+    <div class="gallery-top" id="galleryTop">
+        <div class="image-wrapper img1">
+            <img src="{{ restoe.profil.url }}" alt="Restaurant 1">
+            <div class="image-overlay">
+                <h3>La Table d’Or</h3>
+                <span>⭐ 4.8 – Paris</span>
+            </div>
+        </div>
+        <div class="image-wrapper img2">
+            <img src="{% static 'img/4.jpg' %}" alt="Restaurant 2">
+            <div class="image-overlay">
+                <h3>Bistro Gourmet</h3>
+                <span>⭐ 4.5 – Lyon</span>
+            </div>
+        </div>
+        <div class="image-wrapper img3">
+            <img src="{% static 'img/2025_08_20_00_42_IMG_6231.JPEG' %}" alt="Restaurant 3">
+            <div class="image-overlay">
+                <h3>Chez Louise</h3>
+                <span>⭐ 4.6 – Marseille</span>
+            </div>
+        </div>
+        <div class="image-wrapper img4">
+            <img src="{% static 'img/3.jpg' %}" alt="Restaurant 4">
+            <div class="image-overlay">
+                <h3>Le Jardin Bleu</h3>
+                <span>⭐ 4.7 – Nice</span>
+            </div>
+        </div>
+        <div class="image-wrapper img5">
+            <img src="{% static 'img/2025_08_20_00_42_IMG_6234.JPEG' %}" alt="Restaurant 5">
+            <div class="image-overlay">
+                <h3>L’Olivier</h3>
+                <span>⭐ 4.4 – Bordeaux</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Partie cachée -->
+    <div class="gallery-more" id="galleryMore">
+        <div class="image-wrapper">
+            <img src="3.JPG" alt="Restaurant 6">
+            <div class="image-overlay"><h3>Sole Mio</h3><span>⭐ 4.6 – Lille</span></div>
+        </div>
+        <div class="image-wrapper">
+            <img src="3.JPG" alt="Restaurant 7">
+            <div class="image-overlay"><h3>Casa Verde</h3><span>⭐ 4.3 – Toulouse</span></div>
+        </div>
+        <div class="image-wrapper">
+            <img src="3.JPG" alt="Restaurant 8">
+            <div class="image-overlay"><h3>Le Petit Port</h3><span>⭐ 4.5 – Nantes</span></div>
+        </div>
+        <div class="image-wrapper">
+            <img src="3.JPG" alt="Restaurant 9">
+            <div class="image-overlay"><h3>Café du Marché</h3><span>⭐ 4.2 – Dijon</span></div>
+        </div>
+        <div class="image-wrapper">
+            <img src="3.JPG" alt="Restaurant 10">
+            <div class="image-overlay"><h3>L'Épicurien</h3><span>⭐ 4.9 – Strasbourg</span></div>
+        </div>
+    </div>
+
+    <!-- Bouton -->
+    <button class="toggle-btn" id="toggleBtn">Voir plus</button>
+</div>
+
+<script>
+const galleryMore = document.getElementById('galleryMore');
+const toggleBtn = document.getElementById('toggleBtn');
+const lastVisibleImg = document.querySelector('.img5 img');
+
+// Créer overlay “Voir plus”
+const overlay = document.createElement('div');
+overlay.classList.add('overlay');
+overlay.textContent = 'Voir plus';
+lastVisibleImg.classList.add('blur');
+lastVisibleImg.parentElement.appendChild(overlay);
+
+let expanded = false;
+
+function toggleGallery() {
+    expanded = !expanded;
+    if (expanded) {
+        galleryMore.classList.add('show');
+        lastVisibleImg.classList.remove('blur');
+        overlay.style.opacity = 0;
+        setTimeout(() => overlay.remove(), 600);
+        toggleBtn.textContent = 'Réduire';
+    } else {
+        galleryMore.classList.remove('show');
+        lastVisibleImg.classList.add('blur');
+        lastVisibleImg.parentElement.appendChild(overlay);
+        overlay.style.opacity = 1;
+        toggleBtn.textContent = 'Voir plus';
+    }
+}
+
+toggleBtn.addEventListener('click', toggleGallery);
+overlay.addEventListener('click', toggleGallery);
+</script>
+
+    <div class="tabs fade-in">
+      <div class="tab-buttons">
+        <button class="tab-btn active" data-tab="apropos">À propos</button>
+        <button class="tab-btn" data-tab="menu">Menu</button>
+        <button class="tab-btn" data-tab="avis">Horaires</button>
+      </div>
+
+      <div class="tab-content active" id="apropos">
+        <h3 style="color: #00665c;">À propos</h3>
+        <p>{{ restoe.description }}</p>
+      
+            <div style="margin-top: 25px; text-align: left;">
+      <p><strong><i class="fas fa-map-marker-alt"></i> Localisation :</strong> {{ restoe.adresse }}</p>
+      <p><strong> <i class="fas fa-money-bill"></i> Prix moyen :</strong> {{ restoe.addition_moyen }} Francs CFA par personne</p>
+      <p><strong><i class="fas fa-star"></i> Nombres d'etoiles :</strong> {{ restoe.nbre_etoile }} / 5</p>
+    </div>
+      <!-- </div> -->
+      
+
+
+
+    <div style="margin-top: 30px;">
+      {% comment %} <img src="url({% static 'img/5.jpg' %})" alt="Photo du restaurant" style="width:100%; border-radius:10px;"> {% endcomment %}
+    </div>
+  </div>
+</section>
+
+      <div class="tab-content" id="menu">
+        <h3 style="color: #00665c;" >Menu</h3>
+        <ul>
+          <li>🥖 Entrée : Soupe à l’oignon gratinée</li>
+          <li>🍗 Plat : Confit de canard, pommes sautées</li>
+          <li>🍰 Dessert : Crème brûlée vanille</li>
+        </ul>
+        <a href="{% url 'menuRestaurant' restoe.id %}"><button class="tab-btn">VOIR Menu Complet</button></a>
+      </div>
+      
+      <div class="tab-content" id="avis"> 
+        <div class="horaires-box">
+
+    <h3><i class="fa-solid fa-clock"></i> Horaires d'ouverture</h3>
+
+    {% for jour in jours %}
+    {% with h=horaires|get_item:jour %}
+
+    <div class="ligne-horaire">
+
+        <span class="jour">
+            <i class="fa-solid fa-calendar-day"></i>
+            {{ jour|title }}
+        </span>
+
+        {% if h and h.ouvert %}
+
+            <span class="heure">
+
+                {% if h.ouverture_matin %}
+                    <i class="fa-solid fa-sun"></i>
+                    {{ h.ouverture_matin|time:"H:i" }} - {{ h.fermeture_matin|time:"H:i" }}
+                {% endif %}
+
+                {% if h.ouverture_soir %}
+                    <i class="fa-solid fa-moon"></i>
+                    {{ h.ouverture_soir|time:"H:i" }} - {{ h.fermeture_soir|time:"H:i" }}
+                {% endif %}
+
+            </span>
+
+        {% else %}
+            <span class="ferme">
+                <i class="fa-solid fa-circle-xmark"></i> Fermé
+            </span>
+        {% endif %}
+
+    </div>
+
+    {% endwith %}
+    {% endfor %}
+
+</div>
+        {% comment %} <h3>Avis clients</h3>
+        <div class="reviews-carousel">
+          <div class="review active">
+            <div class="stars">★★★★★</div>
+            <p>“Service impeccable et plats délicieux.”</p>
+          </div>
+          <div class="review">
+            <div class="stars">★★★★☆</div>
+            <p>“Un endroit charmant, je recommande vivement.”</p>
+          </div>
+          <div class="review">
+            <div class="stars">★★★★★</div>
+            <p>“Une expérience culinaire exceptionnelle.”</p>
+          </div>
+        </div> {% endcomment %}
+      <div class="tab-content" id="horaires">
+
+<div class="horaires-box">
+
+    <h3><i class="fa-solid fa-clock"></i> Horaires d'ouverture</h3>
+
+    {% for jour in jours %}
+    {% with h=horaires|get_item:jour %}
+
+    <div class="ligne-horaire">
+
+        <span class="jour">
+            <i class="fa-solid fa-calendar-day"></i>
+            {{ jour|title }}
+        </span>
+
+        {% if h and h.ouvert %}
+
+            <span class="heure">
+
+                {% if h.ouverture_matin %}
+                    <i class="fa-solid fa-sun"></i>
+                    {{ h.ouverture_matin|time:"H:i" }} - {{ h.fermeture_matin|time:"H:i" }}
+                {% endif %}
+
+                {% if h.ouverture_soir %}
+                    <i class="fa-solid fa-moon"></i>
+                    {{ h.ouverture_soir|time:"H:i" }} - {{ h.fermeture_soir|time:"H:i" }}
+                {% endif %}
+
+            </span>
+
+        {% else %}
+            <span class="ferme">
+                <i class="fa-solid fa-circle-xmark"></i> Fermé
+            </span>
+        {% endif %}
+
+    </div>
+
+    {% endwith %}
+    {% endfor %}
+
+</div>
+        </div>
+
+        
+      </div>
+      <div class="review-section">
+  <!-- Cercle 3/4 -->
+  <div class="global-score">
+    <canvas id="circleChart" width="180" height="180"></canvas>
+    <div class="score-center" style="color: #00665c;" id="scoreValue">8.4</div>
+  </div>
+
+  <!-- Détails à droite -->
+  <div class="review-details">
+    <div class="mention" id="mentionBox">Excellent</div>
+    <div class="review-count" style="color: #00665c; font-weight: bold;">🌟 {{ nbr_avis }} avis</div>
+
+    <div class="bars">
+      <div class="bar-item">
+        <span class="bar-label">Ambiance</span>
+        <div class="bar-horizontal">
+          <div class="bar-fill-horizontal" id="ambianceBar"></div>
+        </div>
+        <span class="bar-value" id="ambianceValue">{{ restoe.note_ambiance }}</span>
+      </div>
+      <div class="bar-item">
+        <span class="bar-label">Plats</span>
+        <div class="bar-horizontal">
+          <div class="bar-fill-horizontal" id="platsBar"></div>
+        </div>
+        <span class="bar-value" id="platsValue">{{ restoe.note_plat }}</span>
+      </div>
+      <div class="bar-item">
+        <span class="bar-label">Service</span>
+        <div class="bar-horizontal">
+          <div class="bar-fill-horizontal" id="serviceBar"></div>
+        </div>
+        <span class="bar-value" id="serviceValue">{{ restoe.note_service }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+
+</style>
+
+<script>
+// Données
+const scores = { ambiance: {{ moyenne.ambiance|default:0 }}, plats: {{ moyenne.plat|default:0 }}, service: {{ moyenne.service|default:0 }} };
+const globalScore = ((scores.ambiance + scores.plats + scores.service)/3).toFixed(1);
+document.getElementById("scoreValue").textContent = globalScore;
+
+// Mention et couleur
+const mentionBox = document.getElementById("mentionBox");
+let mentionText = "", color = "#4CAF5047";
+if(globalScore >= 9){ mentionText="Exceptionnel"; color="#00E67647"; }
+else if(globalScore >= 8){ mentionText="Excellent"; color="#4CAF5047"; }
+else if(globalScore >= 7){ mentionText="Bon"; color="#FFC10747"; }
+else if(globalScore >= 5){ mentionText="Moyen"; color="#FF980047"; }
+else{ mentionText="Faible"; color="#F4433647"; }
+mentionBox.textContent = mentionText;
+mentionBox.style.backgroundColor = color;
+
+// Initialisation valeurs barres
+document.getElementById("ambianceValue").textContent = scores.ambiance;
+document.getElementById("platsValue").textContent = scores.plats;
+document.getElementById("serviceValue").textContent = scores.service;
+
+// Fonction animation barres horizontales
+function animateBars(){
+  document.getElementById("ambianceBar").style.width = (scores.ambiance*10)+"%";
+  document.getElementById("platsBar").style.width = (scores.plats*10)+"%";
+  document.getElementById("serviceBar").style.width = (scores.service*10)+"%";
+}
+
+// Fonction animation cercle 3/4
+function animateCircle() {
+  const canvas = document.getElementById("circleChart");
+  const ctx = canvas.getContext("2d");
+  const radius = 80;
+
+  // 3/4 de cercle : ouverture vers le haut
+  const startAngle = Math.PI * 0.75;  // 135°
+  const endAngle = Math.PI * 2.25;    // 405° = 135° + 270° (3/4)
+  const maxAngle = endAngle - startAngle;
+  const percentage = globalScore / 10;
+
+  let current = 0;
+  const step = 0.01;
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Fond gris
+    ctx.lineWidth = 15;
+    ctx.strokeStyle = "#eee";
+    ctx.beginPath();
+    ctx.arc(90, 90, radius, startAngle, endAngle);
+    ctx.stroke();
+
+    // Partie animée
+    const gradient = ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+    gradient.addColorStop(0,"#00556b");
+    gradient.addColorStop(1,"#009f7a");
+    ctx.strokeStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(90, 90, radius, startAngle, startAngle + maxAngle * current);
+    ctx.stroke();
+
+    if(current < percentage) {
+      current += step;
+      requestAnimationFrame(draw);
+    }
+  }
+  draw();
+}
+
+
+// Scroll pour déclencher
+let animated=false;
+window.addEventListener("scroll",()=>{
+  const section=document.querySelector(".review-section");
+  const rect=section.getBoundingClientRect();
+  if(!animated && rect.top<window.innerHeight-50){
+    animateBars();
+    animateCircle();
+    animated=true;
+  }
+});
+</script>
+<div id="comments-container">
+<h3>Commentaires</h3><hr style="margin-bottom: 20px;">
+
+  <!-- ======= COMMENTAIRES EXISTANTS ======= -->
+  {% if commentaires_resto %}
+  {% for comment in commentaires_resto %}
+  <div class="comment">
+    <img src="{{ comment.user.image.url }}" alt="{{ comment.user.nom }}">
+    <div class="comment-content">
+      <div class="comment-header">
+        <span class="name"> {{ comment.user.nom }}</span>
+        <span class="date">{{ comment.date }}</span>
+        <span class="rating">{{ comment.note_service }}/10</span>
+      </div>
+      <div class="comment-text" data-full="{{ comment.description }}">
+         {{ comment.description|slice:":120" }}{% if comment.description|length > 120 %}...<span class="read-more">Lire la suite</span>{% endif %}
+      </div>
+      <div class="comment-actions">
+        <button class="like-btn" onclick="window.location.href='{% url 'like_commentaire' comment.id %}'"> {% if comment.nbr_like %}<i style="color: red;" class="fas fa-heart"></i>{% else %}<i class="far fa-heart"></i>{% endif %}</button>
+        <span class="likes-count">{{ comment.nbr_like }} j'aime</span>
+        <button class="report-btn">🚩 Signaler</button>
+      </div>
+    </div>
+
+  </div>
+  {% endfor %}
+  {% else %}
+  <p>Aucun commentaire  <i class="fa-solid fa-fas fa-comment-slash"></i> pour le moment. Soyez le premier à donner votre avis !</p>
+  {% endif %}
+
+  <hr>
+    <!-- ======= FORMULAIRE D’AJOUT ======= -->
+    {% if reserv %}
+  <div id="comment-form">
+    <h3>Ajouter un commentaire</h3>
+    <form method="post" action="{% url 'commant' restoe.id %}">
+       {% csrf_token %}
+    <input type="number" name="service" id="rating" min="0" max="10" placeholder="Service note sur 10" required>
+    <input type="number" name="ambiance" id="rating" min="0" max="10" placeholder="Ambiance note sur 10" required>
+    <input type="number" name="plat" id="rating" min="0" max="10" placeholder="Plat note sur 10" required>
+    <textarea id="text" name="comment" rows="3" placeholder="Votre commentaire..." required></textarea>
+    <button type="submit" id="submit-comment">Envoyer</button>
+    </form>
+  </div>
+
+  {% endif %}
+</div>
+<style>
+   
+
+</style>
+<script>
+ 
+// === Fonction qui ajoute les événements à un commentaire ===
+
+
+
+
+ 
+
+// Activer les boutons pour les commentaires déjà présents
+document.querySelectorAll('.comment').forEach(attachActions);
+
+</script>
+<!-- ======= CARTE DU LIEU ======= -->
+<div class="carte-lieu-container">
+  <div id="map-lieu"></div>
+  <div id="nom-lieu">{{ restoe.adresse }}</div>
+</div>
+
+<!-- ======= STYLES CARTE ======= -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<style>
+  
+</style>
+
+<!-- ======= SCRIPT LEAFLET ======= -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    // 🔹 Coordonnées restaurant
+    const latitude = {{ restoe.latitude }};
+    const longitude = {{ restoe.longitude }};
+    const nomLieu = "{{ restoe.adresse }}";
+
+    // 🔹 Initialisation carte
+    const map = L.map('map-lieu').setView([latitude, longitude], 15);
+
+    // 🔹 Fond de carte
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    // 🔹 Marker restaurant
+    const restoMarker = L.marker([latitude, longitude]).addTo(map);
+    restoMarker.bindPopup(`<b>${nomLieu}</b>`).openPopup();
+
+    document.getElementById('nom-lieu').textContent = nomLieu;
+
+    // 🔥 SI UTILISATEUR CONNECTÉ → récupérer position
+    {% if request.session.user_id %}
+
+        if (navigator.geolocation) {
+
+            navigator.geolocation.getCurrentPosition(function(position){
+
+                const userLat = position.coords.latitude;
+                const userLng = position.coords.longitude;
+
+                // 🔹 Marker utilisateur
+                const userMarker = L.marker([userLat, userLng], {
+                    icon: L.icon({
+                        iconUrl: "https://cdn-icons-png.flaticon.com/512/64/64113.png",
+                        iconSize: [30,30]
+                    })
+                }).addTo(map);
+
+                userMarker.bindPopup("<b>Vous êtes ici</b>");
+
+                // 🔥 tracer ligne entre user et resto
+                const line = L.polyline([
+                    [userLat, userLng],
+                    [latitude, longitude]
+                ], {
+                    color: '#00665a',
+                    weight: 4,
+                    dashArray: '5,10'
+                }).addTo(map);
+
+                // 🔥 adapter zoom
+                map.fitBounds(line.getBounds());
+
+            }, function(){
+                console.log("Utilisateur refuse la localisation");
+            });
+
+        }
+
+    {% endif %}
+
+});
+</script>
+
+    </div>
+  </div>
+
+  <!-- SECTION DROITE FLOTTANTE -->
+  <div class="floating-reservation fade-in">
+    <h3>Réservez une table</h3>
+<div style="color: #ffffff;" class="status-badge {{ status_data.status }}">
+
+    {% if status_data.status == "ouvert" %}
+        <i class="fa-solid fa-circle-check"></i>
+    {% elif status_data.status == "ouvre_bientot" %}
+        <i class="fa-solid fa-clock"></i>
+    {% else %}
+        <i class="fa-solid fa-circle-xmark"></i>
+    {% endif %}
+
+    {{ status_data.message }}
+
+</div>
+    <p>Déjà <span class="counter" data-target="{{ nbr_reser }}">0</span> réservations aujourd’hui 🍽️</p>
+
+    
+
+    <form class="reservation-form" method="post" action="{% url 'faire_reservation' restoe.id %}">
+      {% csrf_token %}
+      <div class="calendar">
+      <button type="button" id="prevDay">◀</button>
+      <span id="currentDate" ></span>
+      <button type="button" id="nextDay">▶</button>
+    </div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-top: 20px;">
+      <input id="heure_d" type="time" name="heure_d" value="19:00" required>
+      <i class="fa-solid fa-arrow-right"></i>
+      <input id="heure_f" type="time" name="heure_f" value="20:00" required>
+      </div>
+      <input id="date" type="hidden" name="date" value="" required>
+      <select id="personnes" name="personnes" required>
+        <option value="1">1 personne</option>
+        <option value="2">2 personnes</option>
+        <option value="3">3 personnes</option>
+        <option value="4">4 personnes</option>
+        <option value="5">5 personnes</option>
+        <option value="6">6 personnes</option>
+        <option value="7">7 personnes</option>
+        <option value="8">8 personnes</option>
+        <option value="9">9 personnes</option>
+        <option value="10">10 personnes</option>
+      </select>
+      <button id="btn-confirm-reservation" type="button">Réserver</button>
+      
+<!-- ======= POPUP DE CONFIRMATION ======= -->
+<div id="popup-confirmation" class="popup">
+  <div class="popup-content">
+    <span class="close">&times;</span>
+    <h2>Confirmation de la réservation</h2>
+    <p id="info-reservation">Chargement des informations...</p>
+    <div class="popup-buttons">
+      <button id="btn-confirme" type="submit" class="btn-ok"><i style="color:green;" class="fas fa-check"></i> Confirmer</button>
+      <button id="btn-annuler" type="button" class="btn-cancel"><i style="color: red;" class="far fa-window-close"></i> Annuler</button>
+    </div>
+  </div>
+</div>
+    </form>
+  </div>
+
+</div>
+
+{% if message%}
+<!-- ======= POPUP DE CHARGEMENT ======= -->
+<div id="popup-loader" class="popup">
+  <div class="popup-content loader-content">
+    <div class="loader"></div>
+    <p>Envoi de la réservation...</p>
+  </div>
+</div>
+
+<!-- ======= POPUP DE SUCCÈS ======= -->
+{% if  status == "success" %}
+<div id="popup-success" class="popup">
+  <div class="popup-content success">
+    <h2> 🎉 Réservation confirmée !</h2>
+    <p>Merci pour votre confiance. Nous vous informerons quand le restaurant aura confirmez votre reservation par email.</p>
+    <button  id="btn-fermer-success" class="btn-ok">Fermer</button>
+  </div>
+</div>
+{% else  %}
+<div  id="popup-success" class="popup">
+  <div style="margin-top: 10px; border-top: solid 5px red;" class="popup-content success">
+    <h2  style="color: #ff0000;"> ⚠️ Erreur lors de la réservation</h2>
+    <p> {{ message }}. {% if places_restantes %} ce nombre est de {{ places_restantes }} pour cette heure.{% else %} Aucune place disponible pour cette heure.{% endif %}</p>
+    <button style="background-color: #ff0000; margin-left: 10px;" id="btn-fermer-success" class="btn-ok">Fermer</button>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+<!-- ======= STYLE ======= -->
+<style>
+  /* --- Bouton principal --- */
+ 
+
+  /* --- Popups générales --- */
+
+</style>
+
+<!-- ======= SCRIPT ======= -->
+<script>
+  const popupConfirm = document.getElementById('popup-confirmation');
+  const popupLoader = document.getElementById('popup-loader');
+  const popupSuccess = document.getElementById('popup-success');
+  const btnOpen = document.getElementById('btn-confirm-reservation');
+  const btnClose = document.querySelector('.close');
+  const btnAnnuler = document.getElementById('btn-annuler');
+  const btnConfirmer = document.getElementById('btn-confirmer');
+  const infoReservation = document.getElementById('info-reservation');
+  const btnFermerSuccess = document.getElementById('btn-fermer-success');
+
+  // 🟢 Ouvrir la popup de confirmation
+  btnOpen.addEventListener('click', () => {
+    const nom = document.getElementById('nom')?.value || "{{ user.nom }} {{ user.prenom }}" || "Nom non renseigné";
+    const date = document.getElementById('currentDate')?.value || "Date non renseignée";
+    const heure = document.getElementById('heure_d')?.value || "Heure non renseignée";
+    const personnes = document.getElementById('personnes')?.value || "Non précisé";
+
+    infoReservation.innerHTML = `
+      <strong>Nom :</strong> ${nom}<br>
+      <strong>Date :</strong> ${date}<br>
+      <strong>Heure :</strong> ${heure}<br>
+      <strong>Nombre de personnes :</strong> ${personnes}
+    `;
+
+    popupConfirm.style.display = 'flex';
+  });
+
+  // 🔴 Fermer la popup de confirmation
+  const fermerPopup = () => popupConfirm.style.display = 'none';
+  btnClose.addEventListener('click', fermerPopup);
+  btnAnnuler.addEventListener('click', fermerPopup);
+
+  // ✅ Confirmation → affiche le loader puis le succès
+  {% if message%}
+  document.addEventListener("DOMContentLoaded", () => {
+    popupConfirm.style.display = 'none';
+    popupLoader.style.display = 'flex';
+
+    // Simule un délai d’envoi (2 secondes)
+    setTimeout(() => {
+      popupLoader.style.display = 'none';
+      popupSuccess.style.display = 'flex';
+
+      // 👉 Ici tu peux ajouter ton vrai envoi (AJAX / fetch / submit)
+      // document.getElementById('form-reservation').submit();
+    }, 2000);
+  });
+  {% endif%}
+  // 🔵 Fermer le message de succès
+  btnFermerSuccess.addEventListener('click', () => {
+    popupSuccess.style.display = 'none';
+  });
+
+  // Fermer si clic en dehors
+  window.addEventListener('click', (e) => {
+    if (e.target === popupConfirm) popupConfirm.style.display = 'none';
+    if (e.target === popupLoader) popupLoader.style.display = 'none';
+    if (e.target === popupSuccess) popupSuccess.style.display = 'none';
+  });
+</script>
+<!-- ===== SECTION AUTRES RESTAURANTS ===== -->
+<section id="autres-restaurants">
+  <div class="suggestion-box">
+    <h3>Vous ne trouvez pas ce que vous cherchez ?</h3>
+    <p>Découvrez d'autres restaurants similaires qui pourraient vous plaire ! 🍴</p>
+    <a href="{% url 'autreRestaurant' %}"><button id="btn-similaires">Voir d'autres restaurants</button></a>
+
+    <!-- Cette div sera remplie dynamiquement par le JavaScript -->
+    <div id="liste-restaurants" class="hidden"></div>
+  </div>
+</section>
+
+<!-- ===== CSS ===== -->
+<style>
+  
+</style>
+
+<!-- ===== JAVASCRIPT ===== -->
+{% comment %} <script>
+  document.getElementById('btn-similaires').addEventListener('click', function() {
+    const liste = document.getElementById('liste-restaurants');
+    liste.classList.toggle('hidden'); // Affiche ou masque la liste
+
+    // Si la liste est vide, on la remplit
+    if (liste.innerHTML.trim() === '') {
+      const restaurants = [
+        { nom: 'La Table du Chef', img: 'https://via.placeholder.com/200x150', note: '⭐ 4.7 / 5' },
+        { nom: 'Chez Maria', img: 'https://via.placeholder.com/200x150', note: '⭐ 4.5 / 5' },
+        { nom: 'Le Petit Jardin', img: 'https://via.placeholder.com/200x150', note: '⭐ 4.6 / 5' },
+      ];
+
+      liste.innerHTML = restaurants.map(r => `
+        <div class="restaurant-card">
+          <img src="${r.img}" alt="${r.nom}">
+          <h4>${r.nom}</h4>
+          <p>${r.note}</p>
+        </div>
+      `).join('');
+    }
+  });
+</script> {% endcomment %}
+
+<footer>
+            <p><i class="far fa-copyright"></i> 2026 FOOD WARD TOUS DROITS RESERVES</p><p>Contactez-nous sur <i class="fab fa-facebook"></i> <i class="fab fa-instagram"></i> <i class="fab fa-youtube"></i> <i class="fab fa-twitter"></i></p>
+        </footer>
+
+<script>
+  // Apparition au scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Onglets
+  const tabs = document.querySelectorAll(".tab-btn");
+  const contents = document.querySelectorAll(".tab-content");
+  tabs.forEach(btn => {
+    btn.addEventListener("click", () => {
+      tabs.forEach(b => b.classList.remove("active"));
+      contents.forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  // Compteur animé
+  const counters = document.querySelectorAll('.counter');
+  counters.forEach(counter => {
+    const target = +counter.dataset.target;
+    let count = 0;
+    const step = target / 60;
+    const animate = () => {
+      if (count < target) {
+        count += step;
+        counter.textContent = Math.ceil(count);
+        requestAnimationFrame(animate);
+      } else counter.textContent = target;
+    };
+    animate();
+  });
+
+  // Avis défilants
+  const reviews = document.querySelectorAll(".review");
+  let current = 0;
+  setInterval(() => {
+    reviews[current].classList.remove("active");
+    current = (current + 1) % reviews.length;
+    reviews[current].classList.add("active");
+  }, 4000);
+
+  // Calendrier interactif
+  const currentDate = document.getElementById("currentDate");
+  const prevDay = document.getElementById("prevDay");
+  const nextDay = document.getElementById("nextDay");
+  let date = new Date();
+
+  // Fonction pour formater la date (ex: Mercredi 29 Octobre 2025)
+  function formatDateDisplay(dateObj) {
+    return dateObj.toLocaleDateString("fr-FR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  // Fonction pour formater la date pour le stockage (AAAA-MM-JJ)
+  function formatDateValue(dateObj) {
+    return dateObj.toISOString().split('T')[0]; // ex: 2025-10-29
+  }
+
+  // Affiche et met à jour le champ caché
+  function updateDateDisplay() {
+  currentDate.textContent = formatDateDisplay(date);
+  currentDate.value = formatDateValue(date);
+  document.getElementById("date").value = currentDate.value;
+
+  let heureInput = document.getElementById("heure_d");
+
+  let today = new Date();
+  today.setHours(0,0,0,0);
+
+  let selectedDate = new Date(date);
+  selectedDate.setHours(0,0,0,0);
+
+  // Si la date sélectionnée = aujourd'hui
+  if (selectedDate.getTime() === today.getTime()) {
+    let minTime = getMinTimePlus30();
+    heureInput.min = minTime;
+
+    // Si l'heure actuelle est inférieure au minimum, on la corrige
+    if (heureInput.value < minTime) {
+      heureInput.value = minTime;
+    }
+  } else {
+    // Si ce n'est pas aujourd'hui, aucune restriction
+    heureInput.removeAttribute("min");
+  }
+
+  // Désactiver bouton précédent si on est aujourd'hui
+  prevDay.disabled = (selectedDate.getTime() === today.getTime());
+}
+
+  // Afficher la date au chargement
+  updateDateDisplay();
+
+  // Jour précédent
+  prevDay.addEventListener("click", () => {
+    date.setDate(date.getDate() - 1);
+    updateDateDisplay();
+  });
+
+  // Jour suivant
+  nextDay.addEventListener("click", () => {
+    date.setDate(date.getDate() + 1);
+    updateDateDisplay();
+  });
+  // gerér l'heure minimum de reservation
+function getMinTimePlus30() {
+  let now = new Date();
+  now.setMinutes(now.getMinutes() + 30);
+
+  let hours = String(now.getHours()).padStart(2, '0');
+  let minutes = String(now.getMinutes()).padStart(2, '0');
+
+  return `${hours}:${minutes}`;
+}
+  const head = document.querySelector('header');
+const ent1 = document.querySelector('#ent1');
+const form = document.querySelector('#recherche1');
+
+window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    if(scrollY !== 0 ){
+        head.style.boxShadow = "2px 5px 8px rgba(89, 88, 88, 0.15)";
+    }else if(scrollY === 0){
+        head.style.boxShadow = "0px 0px 0px rgba(89, 88, 88, 0)";
+    }
+    if(scrollY > 100){
+        ent1.style.transform = "translateX(-150px)";
+        form.style.display = "flex";
+        form.style.border = " solid 2px #d5d8dc";
+        form.style.height = " 50px";
+    }else if(scrollY < 100){
+        ent1.style.transform = "translateX(0px)";
+        form.style.display = "none";
+    }
+});
+</script>
+</body>
+</html>

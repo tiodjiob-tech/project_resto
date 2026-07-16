@@ -1,0 +1,174 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food wars - Reservez maintenant</title>
+    <link rel="stylesheet" href="{% static 'css/menu.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+</head>
+<body>
+
+<header>
+  <h1>🍷 Menu du Restaurant “{{ resto.nom }}”</h1>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Rechercher un plat...">
+  </div>
+</header>
+
+<div class="menu-container">
+  <!-- Liste des plats -->
+  <div class="menu-list" id="menuList">
+    <div class="category">
+      <h2>🥗 Entrées</h2>
+      <div class="menu-grid">
+        {% for p in plat %}
+        {% if p.categorie == "Entrée" %}
+        <div class="menu-item" data-name="{{ p.nom }}" data-price="{{ p.prix }}">
+          <img src="{{ p.image.url }}" alt="{{ p.nom }}">
+          <div class="menu-info">
+            <h3>{{ p.nom }}</h3>
+            <p>{{ p.description }}</p>
+            <span class="menu-price">{{ p.prix }} FCFA</span>
+            <button class="add-btn">Ajouter</button>
+          </div>
+        </div>
+        {% endif  %}
+        {% endfor  %}
+      </div>
+    </div>
+
+    <div class="category">
+      <h2>🍝 Plats</h2>
+      <div class="menu-grid">
+        {% for p in plat %}
+        {% if p.categorie == "Plat" %}
+        <div class="menu-item" data-name="{{ p.nom }}" data-price="{{ p.prix }}">
+          <img src="{{ p.image.url }}" alt="{{ p.nom }}">
+          <div class="menu-info">
+            <h3>{{ p.nom }}</h3>
+            <p>{{ p.description }}</p>
+            <span class="menu-price">{{ p.prix }} FCFA</span>
+            <button class="add-btn">Ajouter</button>
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="category">
+      <h2>🍰 Desserts</h2>
+      <div class="menu-grid">
+        {% for p in plat %}
+        {% if p.categorie == "Dessert" %}
+        <div class="menu-item" data-name="{{ p.nom }}" data-price="{{ p.prix }}">
+          <img src="{{p.image.url}}" alt="{{ p.nom }}">
+          <div class="menu-info">
+            <h3>{{ p.nom }}</h3>
+            <p>{{ p.description }}</p>
+            <span class="menu-price">{{ p.prix }} FCFA</span>
+            <button class="add-btn">Ajouter</button>
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+        </div>
+    </div>
+
+
+    <div class="category">
+      <h2>🍷 Boissons</h2>
+      <div class="menu-grid">
+        {% for p in plat %}
+        {% if p.categorie == "Boisson" %}
+        <div class="menu-item" data-name="{{ p.nom }}" data-price="{{ p.prix }}">
+          <img src="{{p.image.url}}" alt="{{ p.nom }}">
+          <div class="menu-info">
+            <h3>{{ p.nom }}</h3>
+            <p>{{ p.description }}</p>
+            <span class="menu-price">{{ p.prix }} FCFA</span>
+            <button class="add-btn">Ajouter</button>
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+        </div>
+    </div>
+  </div>
+
+  <!-- Panier -->
+  <div class="cart" id="cart">
+    <h2>🧾 Votre commande</h2>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-total">Total : <span id="cartTotal">0.00 FCFA</span></div>
+    <button class="order-btn" id="orderBtn">Commander</button>
+  </div>
+</div>
+
+<script>
+const searchInput = document.getElementById('searchInput');
+const items = document.querySelectorAll('.menu-item');
+const cartItemsContainer = document.getElementById('cartItems');
+const cartTotal = document.getElementById('cartTotal');
+let total = 0;
+
+searchInput.addEventListener('input', () => {
+  const search = searchInput.value.toLowerCase();
+  items.forEach(item => {
+    const name = item.dataset.name.toLowerCase();
+    item.style.display = name.includes(search) ? 'block' : 'none';
+  });
+});
+
+document.querySelectorAll('.add-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = btn.closest('.menu-item');
+    const name = item.dataset.name;
+    const price = parseFloat(item.dataset.price);
+    addToCart(name, price);
+  });
+});
+
+function addToCart(name, price) {
+  const itemDiv = document.createElement('div');
+  itemDiv.classList.add('cart-item');
+  itemDiv.innerHTML = `
+    <span>${name}</span>
+    <span>${price.toFixed(2)} FCFA <button class="remove-btn">✕</button></span>
+  `;
+  cartItemsContainer.appendChild(itemDiv);
+  total += price;
+  updateTotal();
+
+  itemDiv.querySelector('.remove-btn').addEventListener('click', () => {
+    total -= price;
+    updateTotal();
+    itemDiv.remove();
+  });
+}
+function updateTotal() {
+  cartTotal.textContent = total.toFixed(2) + 'FCFA';
+}
+
+document.getElementById('orderBtn').addEventListener('click', () => {
+  if (total === 0) {
+    alert('🛒 Votre panier est vide.');
+  } else {
+    alert(`✅ Commande validée ! Total : ${total.toFixed(2)} FCFA`);
+    cartItemsContainer.innerHTML = '';
+    total = 0;
+    updateTotal();
+  }
+});
+</script>
+
+</body>
+</html>

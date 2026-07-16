@@ -1,0 +1,320 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Résultats</title>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+
+    <style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f6f9;
+}
+
+/* Layout */
+.container {
+    display: flex;
+    height: 100vh;
+}
+
+/* Sidebar */
+.list {
+    width: 35%;
+    background: #fff;
+    padding: 20px;
+    overflow-y: auto;
+    box-shadow: 2px 0 15px rgba(0,0,0,0.05);
+}
+
+/* Search */
+#search {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    margin-bottom: 20px;
+    outline: none;
+}
+
+#search:focus {
+    border-color: #ff5a5f;
+}
+
+/* Card */
+.card {
+    background: #fff;
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    max-width: 400px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+/* Image */
+.card img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+}
+
+/* Content */
+.card-body {
+    padding: 20px;
+}
+
+.card-body h3 {
+    margin: 0 20px 10px;
+}
+
+.card-body p {
+    color: #777;
+    font-size: 13px;
+}
+
+/* Stars */
+.stars {
+    color: gold;
+}
+
+/* Button */
+.btn {
+    display: inline-block;
+    margin: 8px;
+    padding: 8px 12px;
+    background: #00645b;
+    color: white;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    border: none;
+}
+
+.btn:hover {
+    background: linear-gradient(135deg,#00556b, #009f7a);
+}
+
+/* Map */
+#map {
+    width: 65%;
+    height: 100vh;
+}
+
+/* ================= */
+/* MODAL */
+/* ================= */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    width: 400px;
+    border-radius: 15px;
+    overflow: hidden;
+    animation: fadeIn 0.3s;
+}
+
+.modal-content img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.modal-body {
+    padding: 15px;
+}
+
+.close {
+    float: right;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: scale(0.9);}
+    to {opacity: 1; transform: scale(1);}
+}
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LISTE -->
+    <div class="list">
+
+    <h2><i class="fa-solid fa-store"></i> Restaurants</h2>
+
+    <input type="text" id="search" placeholder=" Rechercher..." onkeyup="filterMap()">
+
+    {% for r in resultats %}
+    <div class="card" onclick="focusMarker({{ forloop.counter0 }})">
+        
+        <img src="{{ r.profil.url }}" alt="">
+
+        <div class="card-content">
+            <h3>{{ r.nom }}</h3>
+            <p>{{ r.adresse }}</p>
+            <div class="stars">
+                {% for i in "12345" %}
+                    {% if forloop.counter <= r.nbre_etoile %}
+                        <i class="fa-solid fa-star"></i>
+                    {% else %}
+                        <i class="fa-regular fa-star"></i>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <!-- 🔥 BOUTON -->
+            <button class="btn"
+                onclick="window.location.href='{% url 'presentationRestaurant' r.id %}'">
+                Plus d’infos
+            </button>
+        </div>
+
+    </div>
+    {% endfor %}
+
+</div>
+
+    <!-- CARTE -->
+    <div id="map"></div>
+
+</div>
+
+<!-- Leaflet JS -->
+<!-- Leaflet + Cluster -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css" />
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+
+<script>
+    var map = L.map('map').setView([4.0511, 9.7679], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    // 🔥 cluster group
+    var markersCluster = L.markerClusterGroup();
+
+    // 🔥 DATA DJANGO
+    var restaurants = [
+        {% for r in resultats %}
+        {
+            nom: "{{ r.nom }}",
+            adresse: "{{ r.adresse }}",
+            lat: {{ r.latitude|default:"4.05" }},
+            lng: {{ r.longitude|default:"9.76" }},
+            image: "{{ r.profil.url }}",
+            etoile: {{ r.nbre_etoile }}
+        },
+        {% endfor %}
+    ];
+
+    var allMarkers = [];
+
+    function createIcon(size) {
+        return L.icon({
+            iconUrl: "https://cdn-icons-png.flaticon.com/512/3075/3075977.png",
+            iconSize: [size, size]
+        });
+    }
+
+    function renderMarkers(data) {
+        markersCluster.clearLayers();
+        allMarkers = [];
+
+        data.forEach((r, index) => {
+
+            let stars = "⭐".repeat(r.etoile);
+
+            let popupContent = `
+                <div style="width:200px">
+                    <img src="${r.image}" style="width:100%; height:100px; object-fit:cover; border-radius:8px">
+                    <h4>${r.nom}</h4>
+                    <p>${r.adresse}</p>
+                    <p>${stars}</p>
+                </div>
+            `;
+
+            let marker = L.marker([r.lat, r.lng], {
+                icon: createIcon(25)
+            });
+
+            marker.bindPopup(popupContent);
+
+            // 🔥 hover effet
+            marker.on('mouseover', function () {
+                marker.setIcon(createIcon(40));
+            });
+
+            marker.on('mouseout', function () {
+                marker.setIcon(createIcon(25));
+            });
+
+            markersCluster.addLayer(marker);
+            allMarkers.push({marker, data: r});
+        });
+
+        map.addLayer(markersCluster);
+    }
+
+    // 🔥 initial render
+    renderMarkers(restaurants);
+
+    // =========================
+    // 📍 POSITION UTILISATEUR
+    // =========================
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            let lat = position.coords.latitude;
+            let lng = position.coords.longitude;
+
+            let userMarker = L.marker([lat, lng]).addTo(map)
+                .bindPopup("📍 Vous êtes ici")
+                .openPopup();
+
+            map.setView([lat, lng], 14);
+        });
+    }
+
+    // =========================
+    // 🔍 FILTRAGE TEMPS RÉEL
+    // =========================
+    function filterMap() {
+        let search = document.getElementById("search").value.toLowerCase();
+
+        let filtered = restaurants.filter(r =>
+            r.nom.toLowerCase().includes(search) ||
+            r.adresse.toLowerCase().includes(search)
+        );
+
+        renderMarkers(filtered);
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,438 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord</title>
+    <link rel="stylesheet" href="{% static 'css/tableaubord.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+</head>
+<body>
+    <div class="popup-overlay" id="popup">
+    <div class="popup-box">
+      <p>Voulez-vous vous déconnecter ?</p>
+      <div class="popup-actions">
+        <button onclick="window.location.href='{% url 'deconnexionduresto' %}'" id="confirmLogout">Oui</button>
+        <button id="cancelLogout">Annuler</button>
+      </div>
+    </div>
+  </div>
+    <div id="controler">
+            <div id="entcontroler">
+                <div id="profil">
+                    <h4>B</h4>
+                    <i class="fas fa-plus"></i>
+                </div>
+                <div id="book0">
+                    <button id="entbook0">
+                        <i id="j" class="fas fa-book-open"></i>
+                        <i id="i" class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div id="connect">
+                    <button id="entconnect">
+                        <i class="fas fas fa-door-open"></i>
+                        <i class="fas fa-walking"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="control">
+                <div style="color: #fff; border-left: #fff solid 3px; font-size: 25px;" class="control" id="chercher">
+                    <a href="{% url 'bordaccuiel' %}"> <i class="fas fa-home"></i></a>
+                </div>
+                <div class="control" id="notification">
+                    <a href="{% url 'bordnotif' %}"><i class="fas fa-bell" data-count="N"></i><span>N</span> </a>
+                </div>
+                <div class="control" id="menu">
+                    <a href="{% url 'bordmenu' %}"> <i class="fas fa-book-open"></i></a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordcalendar' %}"> <i class="far fa-calendar-alt"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'borduserf' %}"> <i class="fas fa-user-friends"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordmodif' %}"> <i class="fas fa-bullhorn"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordbost' %}"><i class="fas fa-rocket"></i> </a>
+                </div>
+            </div>
+        </div>
+    <div id="container">
+        
+        <div id="cont0">
+            <div id="entete0">
+                <div id="salue">
+                    <h4>Bonjour M. {{user.nom}} {{user.prenom}}</h4>
+                </div>
+                <div id="configuration">
+                    <h5>Mode graphe </h5><button id="config0" onclick="modeGraphe()"><i id="note31" class="fas fa-toggle-off"></i><i id="note32" class="fas fa-toggle-on" style="display: none;"></i></button>
+                    <button id="config2"><i class="fas fa-undo-alt"></i></button>
+                    <button id="config1"><i id="i0" class="fas fa-calendar-alt"></i><i class="fas fa-angle-down"></i></button>
+                    <button id="config3"><i class="fas fas fa-sliders-h"></i></button>
+                </div>
+
+            </div>
+            <div id="con0">
+                <div id="statistique">
+                    <div class="stat">
+                        <div class="entstat"><h3>Vues de la pages</h3><div class="rand">Rank #1</div></div>
+                        <canvas style="display: none;" id="myCanvas" width="300" height="300"></canvas>
+                        <div style="display: none;" class="legend">
+                            <div class="leg"><div class="legcolor1"></div><div>Reservations</div></div>
+                            <div class="leg"><div class="legcolor2"></div><div>Livraisons</div></div>
+                        </div>
+                        <div id="text0" class="text0" >
+                            <h2>27 500</h2>
+                        <div class="compa">
+                            <p style="color: #336f61;">+ 25 000 </p><div id="compa0">vs</div><p> 2 500</p>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="stat" id="stat0">
+                        <div class="entstat"><h3>Reservations</h3><div class="rand">Rank #{{rang}}</div></div>
+                        <h2>{{total_reservations}}</h2>
+                        <div class="compa">
+                            <p style="color: #336f61;">+ {{max_r}} </p> <div id="compa0"> vs </div> <p>   {{total_reservations}}</p>
+                        </div>
+                    </div>
+                    <div class="stat" id="stat0">
+                        <div class="entstat"><h3>Livraisons </h3><div class="rand">Rank #1</div></div>
+                        <h2>2 500</h2>
+                        <div class="compa">
+                            <p style="color: #336f61;">+ 1600 </p><div id="compa0"> vs </div><p> 250</p>
+                        </div>
+                    </div>
+                    <div class="stat" id="stat0">
+                        <div class="entstat"><h3>Notes des clients </h3><div class="rand">Rank #{{rang_note}}</div></div>
+                        <h2>{{moy_note |floatformat:1 }} <i id="star0" class="fas fa-star"></i></h2>
+                        <div class="compa">
+                            <p style="color: #336f61;">+ {{note_max |floatformat:1 }} </p><div id="compa0">vs</div><p> {{moy_note |floatformat:1 }}</p>
+                        </div>
+                    </div>
+                </div>
+
+
+<div class="alerts-container">
+
+    <!-- ALERT RESERVATIONS -->
+    <div {% if reservation_alert.niveau == 0 %} style="background-color: #00645b;" {% endif %}  class="alert-card level-{{ reservation_alert.niveau }}">
+
+        <div class="alert-icon">
+            <i class="fa-solid fa-calendar-check"></i>
+        </div>
+
+        <div class="alert-info">
+            <h3>Réservations en attente</h3>
+            <p>{{ reservation_alert.count }} réservations à traiter</p>
+        </div>
+
+        <div class="alert-badge">
+            {{ reservation_alert.count }}
+        </div>
+
+    </div>
+
+
+    <!-- ALERT PRESENCE -->
+    <div {% if presence_alert.niveau == 0 %} style="background-color: #00645b;" {% endif %}  class="alert-card level-{{ presence_alert.niveau }}">
+
+        <div class="alert-icon">
+            <i class="fa-solid fa-user-check"></i>
+        </div>
+
+        <div class="alert-info">
+            <h3>Présence clients</h3>
+            <p>{{ presence_alert.count }} présence à valider</p>
+        </div>
+
+        <div class="alert-badge">
+            {{ presence_alert.count }}
+        </div>
+
+    </div>
+
+
+    <!-- ALERT COMMANDES -->
+    <div {% if presence_alert.niveau == 0 %} style="background-color: #00645b;" {% endif %} style="background: linear-gradient(135deg,#00556b, #009f7a);" class="alert-card level-{{ commande_alert.niveau }}">
+
+        <div class="alert-icon">
+            <i class="fa-solid fa-bell"></i>
+        </div>
+
+        <div class="alert-info">
+            <h3>Commandes en attente</h3>
+            <p>{{ commande_alert.count }} commandes à traiter</p>
+        </div>
+
+        <div class="alert-badge">
+            {{ commande_alert.count }}
+        </div>
+
+    </div>
+
+</div>
+                                <div id="resto0">
+                    <div id="entresto0">
+                        <h2>Voici le top 10 des meilieu resto de la ville.</h2>
+                    </div>
+                    <div id="table0">
+                        <table>
+                            <tr >
+                                <th class="tabf">Nom du restaurants</th>
+                                <th onclick="filtrenote()">Note <i id="note01" class="fas fa-sort-amount-down"></i> <i id="note02" style="display: none;" class="fas fa-sort-amount-up"></i></th>
+                                <th onclick="filtreavis()">Nb d'avis <i id="note11" class="fas fa-sort-amount-down"></i> <i id="note12" style="display: none;" class="fas fa-sort-amount-up"></i></th>
+                                <th onclick="filtrephoto()">Nb de photo <i id="note21" class="fas fa-sort-amount-down"></i> <i id="note22" style="display: none;" class="fas fa-sort-amount-up"></i></th>
+                                <th>Prix moyen (FCFA)</th>
+                                <th>Distintion</th>
+                            </tr>
+                            {% for r in rest %}
+                            <tr   {% if r.id == resto.id %} style="background-color: #00665a; color: #fff;" {% endif %}>
+                                <td class="tabf">{{r.nom}} {% if r.id == resto.id %} ( Votre restaurant ) {% endif %} </td>
+                                <td>{{r.moyenne_note |floatformat:1}} <i class="fas fa-utensils"></i></td>
+                                <td>{{r.nbr_commentaires}}</td>
+                                <td>50</td>
+                                <td>{{r.addition_moyen}}</td>
+                                <td> {% if r.nbre_etoile == 5 %} <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> {% elif r.nbre_etoile == 4 %} <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="far fa-star"></i> {% elif r.nbre_etoile == 3 %} <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="far fa-star"></i> <i class="far fa-star"></i>{% elif r.nbre_etoile == 2 %} <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="far fa-star"></i> <i class="far fa-star"></i> <i class="far fa-star"></i>{% elif r.nbre_etoile == 1 %} <i class="fas fa-star"></i> <i class="far fa-star"></i> <i class="far fa-star"></i> <i class="far fa-star"></i> <i class="far fa-star"></i>{% else %}<i class="far fa-star"></i> <i class="far fa-star"></i> <i class="far fa-star"></i> <i class="far fa-star"></i> <i class="far fa-star"></i>{% endif %}</td>
+                            </tr>
+                                {% endfor %}
+                            
+                            <tr>
+                                <td class="tabf" >Maire cado</td>
+                                <td>8.5 <i class="fas fa-utensils"></i></td>
+                                <td>600</td>
+                                <td>50</td>
+                                <td>12000</td>
+                                <td> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star-half-alt"></i> <i class="far fa-star"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="tabf" >Maire cado</td>
+                                <td>8.5 <i class="fas fa-utensils"></i></td>
+                                <td>600</td>
+                                <td>50</td>
+                                <td>12000</td>
+                                <td> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star-half-alt"></i> <i class="far fa-star"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="tabf" >Maire cado</td>
+                                <td>8.5 <i class="fas fa-utensils"></i></td>
+                                <td>600</td>
+                                <td>50</td>
+                                <td>12000</td>
+                                <td> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star"></i> <i class="fas fa-star-half-alt"></i> <i class="far fa-star"></i></td>
+                            </tr>
+
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <script>
+        let i = 1 ;
+        let j = 1 ;
+        let k = 1 ;
+        let l = 1 ;
+        function modeGraphe(){
+            if(i % 2 == 1){
+                const canvas = document.getElementById('myCanvas');
+                canvas.style.display= "flex";
+                document.getElementById("text0").style.display= "none"; 
+                document.querySelector('.legend').style.display= "flex";
+const ctx = canvas.getContext('2d');
+
+const centerX = canvas.width / 2;
+const centerY = canvas.height / 2;
+const radius = 100;
+
+// 🎯 VARIABLES : Tes deux valeurs (%)
+const val1 = 60; // Couleur 1 - part gauche
+const val2 = 40; // Couleur 2 - part droite
+
+const color1 = "#00665a"; // bleu
+const color2 = "#99242a"; // rouge
+
+// ➗ Vérification
+if (val1 + val2 !== 100) {
+  alert("Erreur : val1 + val2 doit faire 100%");
+}
+
+// ⚙️ Paramètres d'animation
+const duration = 2000; // 2 secondes
+let startTime = null;
+
+// ⚫ Angles
+const totalAngle = 1.5 * Math.PI; // 270°
+const startAngle = Math.PI / 2; // bas
+const endAngle = startAngle + totalAngle; // haut gauche -> haut droit
+
+// ➗ Séparer l'arc en deux parties selon les valeurs
+const leftAngle = totalAngle * (val1 / 100);
+const rightAngle = totalAngle * (val2 / 100);
+
+const midAngleLeft = startAngle + leftAngle;
+const midAngleRight = endAngle - rightAngle;
+
+// 🔁 Animation
+function drawArcSegment(fromAngle, toAngle, progress, color, counterClockwise = false) {
+  const angleProgress = fromAngle + (toAngle - fromAngle) * progress;
+
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 50;
+  ctx.arc(centerX, centerY, radius, fromAngle, angleProgress, counterClockwise);
+  ctx.stroke();
+}
+
+function animate(timestamp) {
+  if (!startTime) startTime = timestamp;
+  const elapsed = timestamp - startTime;
+  const progress = Math.min(elapsed / duration, 1);
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 🟦 Arc gauche (val1) - dans le sens horaire
+  drawArcSegment(startAngle, midAngleLeft, progress, color1);
+
+  // 🟥 Arc droit (val2) - dans le sens anti-horaire
+  drawArcSegment(endAngle, midAngleRight, progress, color2, true);
+
+  if (progress < 1) {
+    requestAnimationFrame(animate);
+  }
+}
+
+requestAnimationFrame(animate);
+                document.getElementById("note31").style.display= "none";
+                document.getElementById("note32").style.display= "flex";
+            }else{
+                document.getElementById("note31").style.display= "flex";
+                document.getElementById("note32").style.display= "none";
+                document.getElementById("text0").style.display= "flex";
+                document.getElementById("myCanvas").style.display= "none";
+                document.querySelector('.legend').style.display= "none";
+            }
+            i = i + 1 ;
+        }
+         function filtrenote(){
+            if(j % 2 == 1){
+                document.getElementById("note01").style.display= "none";
+                document.getElementById("note11").style.display= "inline";
+                document.getElementById("note12").style.display= "none";
+                document.getElementById("note21").style.display= "inline";
+                document.getElementById("note22").style.display= "none";
+                document.getElementById("note02").style.display= "inline";
+            }else{
+                document.getElementById("note01").style.display= "inline";
+                document.getElementById("note02").style.display= "none";
+            }
+            j = j + 1 ;
+        }
+        function filtreavis(){
+            if(k % 2 == 1){
+                document.getElementById("note01").style.display= "inline";
+                document.getElementById("note02").style.display= "none";
+                document.getElementById("note11").style.display= "none";
+                document.getElementById("note21").style.display= "inline";
+                document.getElementById("note22").style.display= "none";
+                document.getElementById("note12").style.display= "inline";
+            }else{
+                document.getElementById("note11").style.display= "inline";
+                document.getElementById("note12").style.display= "none";
+            }
+            k = k + 1 ;
+        }
+        function filtrephoto(){
+            if(l % 2 == 1){
+                document.getElementById("note01").style.display= "inline";
+                document.getElementById("note02").style.display= "none";
+                document.getElementById("note11").style.display= "inline";
+                document.getElementById("note21").style.display= "none";
+                document.getElementById("note22").style.display= "inline";
+                document.getElementById("note12").style.display= "none";
+            }else{
+                document.getElementById("note21").style.display= "inline";
+                document.getElementById("note22").style.display= "none";
+            }
+            l = l + 1 ;
+        }
+        const logoutBtn = document.getElementById('entconnect');
+const popup = document.getElementById('popup');
+const confirmLogout = document.getElementById('confirmLogout');
+const cancelLogout = document.getElementById('cancelLogout');
+
+logoutBtn.addEventListener('click', () => {
+  popup.classList.add('show');
+});
+
+cancelLogout.addEventListener('click', () => {
+  popup.classList.remove('show');
+});
+
+confirmLogout.addEventListener('click', () => {
+  popup.classList.remove('show');
+  console.log('Déconnecté');
+  // window.location.href = "/logout"; // redirection éventuelle
+});
+function updateReservationAlert(hours){
+
+    const alert = document.getElementById("alert-reservation")
+
+    if(hours <= 24){
+        alert.className = "alert-card level-3"
+    }
+    else if(hours <= 72){
+        alert.className = "alert-card level-2"
+    }
+    else{
+        alert.className = "alert-card level-1"
+    }
+
+}
+
+
+function updatePresenceAlert(minutes){
+
+    const alert = document.getElementById("alert-presence")
+
+    if(minutes > 60){
+        alert.className = "alert-card level-3"
+    }
+    else if(minutes > 0){
+        alert.className = "alert-card level-2"
+    }
+    else{
+        alert.className = "alert-card level-1"
+    }
+
+}
+
+
+function updateCommandeAlert(nbr){
+
+    const alert = document.getElementById("alert-commandes")
+
+    if(nbr > 5){
+        alert.className = "alert-card level-3"
+    }
+    else if(nbr >= 2){
+        alert.className = "alert-card level-2"
+    }
+    else{
+        alert.className = "alert-card level-1"
+    }
+
+}
+    </script>
+</body>
+</html>

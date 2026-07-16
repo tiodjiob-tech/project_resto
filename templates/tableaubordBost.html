@@ -1,0 +1,639 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Restaurant</title>
+    <link rel="stylesheet" href="{% static 'css/tableaubordBost.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tableaubord.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+</head>
+<body>
+  <div class="popup-overlay" id="popup">
+    <div class="popup-box">
+      <p>Voulez-vous vous déconnecter ?</p>
+      <div class="popup-actions">
+        <button  onclick="window.location.href='{% url 'deconnexionduresto' %}'" id="confirmLogout">Oui</button>
+        <button id="cancelLogout">Annuler</button>
+      </div>
+    </div>
+  </div>
+    <div id="controler">
+            <div id="entcontroler">
+                <div id="profil">
+                    <h4>B</h4>
+                    <i class="fas fa-plus"></i>
+                </div>
+                <div id="book0">
+                    <button id="entbook0">
+                        <i id="j" class="fas fa-book-open"></i>
+                        <i id="i" class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div id="connect">
+                    <button id="entconnect">
+                        <i class="fas fas fa-door-open"></i>
+                        <i class="fas fa-walking"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="control">
+                <div  class="control" id="chercher">
+                    <a href="{% url 'bordaccuiel' %}"> <i class="fas fa-home"></i></a>
+                </div>
+                <div class="control" id="notification">
+                    <a href="{% url 'bordnotif' %}"><i class="fas fa-bell" data-count="N"></i><span>N</span> </a>
+                </div>
+                <div class="control" id="menu">
+                    <a href="{% url 'bordmenu' %}"> <i class="fas fa-book-open"></i></a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordcalendar' %}"> <i class="far fa-calendar-alt"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'borduserf' %}"> <i class="fas fa-user-friends"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordmodif' %}"> <i class="fas fa-bullhorn"></i> </a>
+                </div>
+                <div style="color: #fff; border-left: #fff solid 3px; font-size: 25px;" class="control">
+                    <a href="{% url 'bordbost' %}"><i class="fas fa-rocket"></i> </a>
+                </div>
+            </div>
+        </div>
+
+  <div style="margin-left: 60px;" class="main">
+    <div class="stats">
+      <div class="card">
+        <span class="title">Vues de votre page</span>
+        <span class="value" data-target="880">0</span>
+      </div>
+      <div class="card">
+        <span class="title">Reservation </span>
+        <span class="value" data-target="{{nbr_reser}}">0%</span>
+      </div>
+      <div class="card">
+        <span class="title">Livraisons </span>
+        <span class="value" data-target="100">0</span>
+      </div>
+      <div class="card">
+        <span class="title">Marge</span>
+        <span class="value" data-target="112">€0</span>
+      </div>
+      <div class="card">
+        <span class="title">Avis</span>
+        <span class="value" data-target="{{nbr_com}}">0</span>
+      </div>
+    </div>
+
+   <div class="tags fade-in">
+      <button class="tag-btn active" data-mode="temps">Gagnez du temps</button>
+      <button class="tag-btn" data-mode="visibilite">Verifer votre réputation</button>
+      <button class="tag-btn" data-mode="tables"> Compabilité des reservations</button>
+      <button class="tag-btn" data-mode="attractif">Devenez plus attractif</button>
+      <button class="tag-btn" data-mode="revenus">Augmentez vos revenus</button>
+      <button class="tag-btn" data-mode="reputation">Améliorez votre réputation</button>
+    </div>
+<div id="cards-container">
+
+    <!-- TEMPS -->
+
+              <div class="cards-group active" class="active"  data-mode="temps">
+
+        <div class="feature-card">
+
+          <div class="card-icon">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+
+          <h3>Ajout manuel de réservations</h3>
+
+          <p>Ajouter manuelement vos réservations pour gagner du temps.</p>
+
+          <div class="card-stats">
+            <span><i class="fa-solid fa-calendar-check"></i> {{nbr_reser}} réservations</span>
+          </div>
+
+          <button onclick="window.location.href='{% url 'bordcalendar' %}'" >Ajouter</button>
+
+        </div>
+
+
+        <div class="feature-card">
+
+          <div class="card-icon">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+
+          <h3>Confirmation instantanée</h3>
+
+          <p>Vos clients reçoivent une confirmation immédiate.</p>
+
+          <div class="card-stats">
+            <span><i class="fa-solid fa-user-check"></i> 95% satisfaction </span>
+          </div>
+
+          <button onclick="window.location.href='{% url 'toggle_confirmation' %}'"> {% if status == "jamais" %}  Essayer
+
+              {% elif status == "active" %}  Désactiver
+
+{% else %}
+     Activer
+{% endif %}</button>
+
+        </div>
+
+
+        <div class="feature-card">
+
+          <div class="card-icon">
+<i class="fa-solid fa-bell"></i>
+          </div>
+<h3>Rappels automatiques</h3>
+<p>Envoyez des rappels avant chaque réservation.</p>
+
+          <div class="card-stats">
+            <span><i class="fa-solid fa-chart-line"></i> +90% Présence</span>
+          </div>
+
+          <button onclick="window.location.href='{% url 'toggle_rappel' %}'"> {% if statur == "jamais" %}  Essayer
+
+              {% elif statur == "active" %}  Désactiver
+
+{% else %}
+     Activer
+{% endif %}</button>
+
+        </div>
+
+      </div>
+    <!-- VISIBILITE -->
+<div class="cards-group" data-mode="visibilite">
+
+    <div class="feature-card">
+
+        <div class="card-icon">
+            <i class="fa-solid fa-user-gear"></i>
+        </div>
+        <h3>Optimisez votre profil</h3>
+        <p>Améliorez votre présence sur le web.</p>
+        <div class="card-stats">
+            <span><i class="fa-solid fa-eye"></i> +40% visibilité</span>
+        </div>
+        <button onclick="window.location.href='{% url 'bordmodif' %}'">Optimiser</button>
+    </div>
+<div class="feature-card">
+
+    <div class="card-icon">
+        <i class="fa-solid fa-fire"></i>
+    </div>
+
+    <h3>Mise en avant ( {% if resto.booste == 1 %}🔥 Boost actif {% elif demande_en_attente %}⏳ En attente{% else %}🚀 Demander boost {% endif %})</h3>
+
+    <p>Apparaissez en haut des recherches et attirez plus de clients.</p>
+
+    <div class="card-stats">
+        <span><i class="fa-solid fa-arrow-trend-up"></i> +70% réservations</span>
+    </div>
+
+        <button onclick="window.location.href='{% url 'demander_boost' %}'"> Demandé</button>
+</div>
+<div class="feature-card">
+
+    <div class="card-icon">
+        <i class="fa-solid fa-tags"></i>
+    </div>
+
+    <h3>Offres spéciales</h3>
+
+    <p>Proposez des réductions pour attirer plus de clients.</p>
+
+    <div class="card-stats">
+        <span><i class="fa-solid fa-percent"></i> {{ resto.reduction }}% actif</span>
+    </div>
+
+        <button onclick="window.location.href='{% url 'bordmodif' %}'"> Configurer</button>
+
+</div>
+</div>
+
+    <!-- TABLES -->
+<div class="cards-group" data-mode="tables">
+    <div class="feature-card">
+        <div class="card-icon">
+            <i class="fa-solid fa-chair"></i>
+        </div>
+        <h3>Reservation des Tables (rapport)</h3>
+        <p>Suivez vous reservation pour une meilieu gestion.</p>
+        <div class="card-stats">
+            <span><i class="fa-solid fa-file-csv"></i> CSV </span>
+        </div>
+        <button onclick="window.location.href='{% url 'export_csv_resto' %}'">Télécharger</button>
+    </div>
+    <div class="feature-card">
+        <div class="card-icon">
+            <i class="fa-solid fa-clock"></i>
+        </div>
+        <h3>Reservation des Tables (rapport)</h3>
+        <p> Une meilieure gestion booste la productivité.</p>
+        <div class="card-stats">
+            <span><i class="fa-solid fa-file-pdf"></i> PDF </span>
+        </div>
+        <button onclick="window.location.href='{% url 'export_pdf_resto' %}'">Télécharger</button>
+    </div>
+    <div class="feature-card">
+        <div class="card-icon">
+            <i class="fa-solid fa-user-plus"></i>
+        </div>
+        <h3>Reservation des Tables (rapport)</h3>
+        <p> Verifier dès maintenant qui était là.</p>
+        <div class="card-stats">
+            <span><i class="fa-solid fa-file-excel"></i> Excel </span>
+        </div>
+        <button onclick="window.location.href='{% url 'export_excel_resto' %}'">Télécharger</button>
+    </div>
+</div>
+  <div class="cards-group" data-mode="attractif">
+
+  <div class="feature-card">
+
+    <div class="card-icon">
+      <i class="fa-solid fa-utensils"></i>
+    </div>
+
+    <h3>Personnalisez votre menu</h3>
+    <p>Rendez votre offre plus séduisante.</p>
+
+    <div class="card-stats">
+      <span><i class="fa-solid fa-star"></i> +25% commandes</span>
+    </div>
+
+    <button onclick="window.location.href='{% url 'bordmodif' %}'">Modifier</button>
+
+  </div>
+
+
+  <div class="feature-card">
+
+    <div class="card-icon">
+      <i class="fa-solid fa-lightbulb"></i>
+    </div>
+
+    <h3>Ambiance et décoration</h3>
+    <p>Publier les images de votre restaurant.</p>
+
+    <div class="card-stats">
+      <span><i class="fa-solid fa-camera"></i> 80% clients attirés</span>
+    </div>
+
+    <button onclick="window.location.href='{% url 'bordmenu' %}'">Commmencer</button>
+
+  </div>
+
+
+  <div class="feature-card">
+
+    <div class="card-icon">
+      <i class="fa-solid fa-camera"></i>
+    </div>
+
+    <h3>Photographies professionnelles</h3>
+    <p>Mettez vos plats en valeur.</p>
+
+    <div class="card-stats">
+      <span><i class="fa-solid fa-heart"></i> +50% clics</span>
+    </div>
+
+    <button onclick="window.location.href='{% url 'bordmenu' %}'">Ajouter un plat</button>
+
+  </div>
+
+</div>
+<div class="cards-group" data-mode="revenus">
+
+  <div class="feature-card">
+
+    <div class="card-icon">
+      <i class="fa-solid fa-chart-line"></i>
+    </div>
+
+    <h3>Analyse des ventes</h3>
+    <p>Suivez vos marges et bénéfices.</p>
+
+    <div class="card-stats">
+      <span><i class="fa-solid fa-sack-dollar"></i> +15% revenus</span>
+    </div>
+
+    <button>Voir</button>
+
+  </div>
+
+
+  <div class="feature-card">
+
+    <div class="card-icon">
+      <i class="fa-solid fa-plus"></i>
+    </div>
+
+    <h3>Up-selling automatique</h3>
+    <p>Proposez des plats complémentaires.</p>
+
+    <div class="card-stats">
+      <span><i class="fa-solid fa-arrow-trend-up"></i> +20% panier</span>
+    </div>
+
+    <button>Activer</button>
+
+  </div>
+
+
+  <div class="feature-card">
+
+    <div class="card-icon">
+      <i class="fa-solid fa-gift"></i>
+    </div>
+
+    <h3>Offres personnalisées</h3>
+    <p>Ciblez vos clients réguliers.</p>
+
+    <div class="card-stats">
+      <span><i class="fa-solid fa-user-group"></i> 300 clients fidèles</span>
+    </div>
+
+    <button>Créer</button>
+
+  </div>
+
+</div>
+       <div class="cards-group" data-mode="reputation">
+
+  <div class="feature-card">
+
+    <div class="card-icon">
+      <i class="fa-solid fa-star"></i>
+    </div>
+
+    <h3>Collecte d'avis clients</h3>
+    <p>Encouragez vos clients à laisser un avis.</p>
+
+    <div class="card-stats">
+      <span><i class="fa-solid fa-comment"></i> 120 avis</span>
+    </div>
+
+    <button>Activer</button>
+
+  </div>
+
+
+  <div class="feature-card">
+
+    <div class="card-icon">
+      <i class="fa-solid fa-reply"></i>
+    </div>
+
+    <h3>Réponses automatiques</h3>
+    <p>Gérez les retours efficacement.</p>
+
+    <div class="card-stats">
+      <span><i class="fa-solid fa-clock"></i> réponse rapide</span>
+    </div>
+
+    <button>Configurer</button>
+
+  </div>
+
+
+  <div class="feature-card">
+
+    <div class="card-icon">
+      <i class="fa-solid fa-chart-simple"></i>
+    </div>
+
+    <h3>Suivi de réputation</h3>
+    <p>Surveillez vos notes et commentaires.</p>
+
+    <div class="card-stats">
+      <span><i class="fa-solid fa-fas fa-utensils"></i> 9.5 / 10</span>
+    </div>
+
+    <button>Suivre</button>
+
+  </div>
+
+</div>
+
+</div>
+     
+
+  <script >
+    // === Animation des compteurs ===
+document.addEventListener("DOMContentLoaded", () => {
+  const counters = document.querySelectorAll(".value");
+
+  counters.forEach(counter => {
+    const updateCount = () => {
+      const target = +counter.getAttribute("data-target");
+      const current = +counter.innerText.replace(/[^0-9]/g, "");
+      const increment = target / 80;
+
+      if (current < target) {
+        counter.innerText = Math.ceil(current + increment);
+        setTimeout(updateCount, 30);
+      } else {
+        if (counter.innerText.includes('%')) counter.innerText = target + '%';
+        else if (counter.innerText.includes('€')) counter.innerText = '€' + target;
+        else counter.innerText = target;
+      }
+    };
+    updateCount();
+  });
+
+  // === Données des sections ===
+  
+
+const logoutBtn = document.getElementById('entconnect');
+const popup = document.getElementById('popup');
+const confirmLogout = document.getElementById('confirmLogout');
+const cancelLogout = document.getElementById('cancelLogout');
+
+logoutBtn.addEventListener('click', () => {
+  popup.classList.add('show');
+});
+
+cancelLogout.addEventListener('click', () => {
+  popup.classList.remove('show');
+});
+
+confirmLogout.addEventListener('click', () => {
+  popup.classList.remove('show');
+  console.log('Déconnecté');
+  // window.location.href = "/logout"; // redirection éventuelle
+});
+
+  const buttons = document.querySelectorAll(".tag-btn");
+const groups = document.querySelectorAll(".cards-group");
+
+buttons.forEach(btn => {
+
+  btn.addEventListener("click", () => {
+
+    buttons.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    const mode = btn.dataset.mode;
+
+    groups.forEach(group => {
+
+      group.classList.remove("active");
+
+      if(group.dataset.mode === mode){
+
+        group.classList.add("active");
+
+        const cards = group.querySelectorAll(".feature-card");
+
+        cards.forEach((card,index)=>{
+
+          card.classList.remove("show");
+
+          setTimeout(()=>{
+            card.classList.add("show");
+          },150*index)
+
+        });
+
+      }
+
+    });
+
+  });
+
+});
+});
+
+  </script>
+  <style>
+    .cards-group{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:25px;
+}
+
+.feature-card{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.07);
+    transition:0.4s;
+    position:relative;
+    overflow:hidden;
+}
+
+.feature-card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 15px 35px rgba(0,0,0,0.15);
+}
+
+.card-icon{
+    width:50px;
+    height:50px;
+    background:#00665a;
+    color:white;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+    margin-bottom:10px;
+}
+
+.card-stats{
+    margin-top:10px;
+    font-size:14px;
+    color:#777;
+}
+
+.card-stats i{
+    color:#00665a;
+}
+
+.feature-card button{
+    margin-top:15px;
+    padding:10px 15px;
+    border:none;
+    background:#00665a;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.feature-card button:hover{
+    background:#004c44;
+}
+    /* Affiche par défaut les cartes de la première section */
+.tags{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.tag-btn{
+    padding:10px 18px;
+    border:none;
+    border-radius:20px;
+    background:#f2f2f2;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.tag-btn.active{
+    background:#00665a;
+    color:white;
+}
+
+.cards-group{
+    display:none;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.cards-group.active{
+    display:grid;
+}
+
+.feature-card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.08);
+    transform:translateY(20px);
+    opacity:0;
+    transition:0.4s;
+}
+
+.feature-card.show{
+    transform:translateY(0);
+    opacity:1;
+}
+
+.feature-card button{
+    margin-top:10px;
+    padding:8px 14px;
+    border:none;
+    background:#00665a;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+  </style>
+</body>
+</html>

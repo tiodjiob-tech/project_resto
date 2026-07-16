@@ -1,0 +1,234 @@
+body{
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+*{
+    transition: all 0.5s ease;
+}
+#body{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: url(../img/b.png);
+    background-position: center;
+    background-size: cover;
+    height: 100vh;
+    width: 100%;
+    padding: 1px;
+    z-index: 1000;
+}
+#font{
+    position: absolute;
+    margin: 0;
+    display: flex;
+    background-image: url(../img/s.png) ;
+    background-position: left;
+    width: 380px;
+    height: 550px;
+    border-radius: 12px;
+    overflow: hidden;
+    padding: 0;
+    z-index: 1000;
+    transition: margin-left 0.6s ease-out;
+        
+}
+@keyframes anim{
+    0%{
+        background-position: left ;
+        
+    }50%{
+        background-position: center;
+    }100%{
+        background-position: right;
+    }
+}
+@keyframes anim1{
+    0%{
+        background-position: right ;
+        
+    }50%{
+        background-position: center;
+    }100%{
+        background-position: left;
+    }
+}
+.ani{
+    animation: anim 0.6s linear ;
+}
+
+#container{
+    
+    display: flex;
+    background-color: #fff;
+    width: 900px;
+    height: 550px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 10px 10px 20px rgba(50, 50, 50, 0.119);
+    z-index: 1000;
+
+}
+button{
+    cursor: pointer;
+}
+#cont1{
+    position: absolute;
+    
+    height: 530px;
+    border-bottom-left-radius: 12px;
+    border-top-left-radius: 12px;
+    padding: 10px;
+    width: 380px;
+    display: flex;
+    flex-direction: column;
+    z-index: 1001;
+    background: linear-gradient(65deg,rgba(1, 95, 85, 0.973),rgba(2, 152, 137, 0.978));
+    transition: margin-left 0.6s ease;
+    transition: background 0.6s ease;
+
+}
+.bt1{
+    background: linear-gradient(165deg,rgba(9, 168, 152, 0.95),rgba(6, 105, 95, 0.95));
+    transition: all 0.5s ease;
+    border: NONE;
+    color: #fff
+}
+.bt1:hover{
+    background: linear-gradient(135deg,#00556b, #009f7a);
+}
+#img,#img1{
+    display: flex;
+    color: #fff;
+    
+
+}
+.text1{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 80%;
+    width: 70%;
+    margin-left: 50px;
+    margin-bottom: 50px;
+    transition:  display 0.5s ease;
+
+}
+.text1 h1{
+    text-align: center;
+    color: #fff;
+}
+.text1 p{
+    text-align: center;
+    color: #fff;
+}
+button {
+    border: #fff solid 2px;
+    border-radius: 50px;
+    color: #fff;
+    width: 190px;
+    padding: 0px;
+    background: transparent;
+    height: 50px;
+    margin: 0;
+}
+.text1 button{
+    margin-top: 100px;
+}
+#cont2{
+    background-color: #fff;
+    display: flex;
+    flex-direction: column;
+    width: 520px;
+    margin-left: 380px;
+    align-items: center;
+    transition: margin-left 0.6s ease;
+}
+.inp{
+    width: 80%;
+    height: 30px;
+    background-color: #f2f7f6;
+    border: none;
+    margin: 6px 10px;
+    padding-left: 30px;
+}
+#cont2 button{
+    background-color: #00665d;
+}
+#cont2 h1{
+    text-align: center;
+}
+#icon{
+    display: flex;
+}
+.icon{
+    font-size: 20px;
+    border: #d2d3d3 solid 2px;
+    border-radius: 100%;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    margin-left: 30px;
+}
+#cont2 p{
+    color: #7c7c7c;
+}
+form{
+    width: 300px;
+}
+#i{
+    position: relative;
+    margin-left: -280px;
+    color: #7c7c7c;
+}
+#cont2 button {
+    margin-top: 60px;
+    margin-left: 60px;
+}
+button{
+    margin-top: -10px;
+    margin-left: 100px;
+    margin-bottom: 100px;
+}
+.bubbles {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* Style des bulles */
+.bubbles span {
+  position: absolute;
+  display: block;
+  width: 110px;
+  height: 110px;
+  background:linear-gradient(165deg,rgba(51, 174, 162, 0.95),rgba(1, 82, 74, 0.95),rgba(46, 177, 164, 0.95));
+  border-radius: 50%;
+  bottom: -50px;
+  animation: rise 10s linear infinite;
+  left: calc(var(--i) * 1%);
+  animation-duration: calc(5s + var(--i) * 0.5s);
+  animation-delay: calc(var(--i) * -0.5s);
+}
+
+/* Animation de montée */
+@keyframes rise {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-100vh) scale(0.5);
+    opacity: 0;
+  }
+}
+.bt1{
+    margin-bottom: -100px;
+    position: relative;
+}

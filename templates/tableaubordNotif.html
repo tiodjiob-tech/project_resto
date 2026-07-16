@@ -1,0 +1,288 @@
+{% load static %}
+{% load pwa %}
+
+{% progressive_web_app_meta %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Dashboard - GourmetConnect</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard-style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tableaubord.css' %}">
+    <link rel="stylesheet" href="{% static 'css1/all.css' %}">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00665a">
+</head>
+<body>
+<div class="popup-overlay" id="popup">
+    <div class="popup-box">
+      <p>Voulez-vous vous déconnecter ?</p>
+      <div class="popup-actions">
+        <button onclick="window.location.href='{% url 'deconnexionduresto' %}'" id="confirmLogout">Oui</button>
+        <button id="cancelLogout">Annuler</button>
+      </div>
+    </div>
+  </div>
+    <div id="controler">
+            <div id="entcontroler">
+                <div id="profil">
+                    <h4>B</h4>
+                    <i class="fas fa-plus"></i>
+                </div>
+                <div id="book0">
+                    <button id="entbook0">
+                        <i id="j" class="fas fa-book-open"></i>
+                        <i id="i" class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div id="connect">
+                    <button id="entconnect">
+                        <i class="fas fas fa-door-open"></i>
+                        <i class="fas fa-walking"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="control">
+                <div class="control" id="chercher">
+                    <a href="{% url 'bordaccuiel' %}"> <i class="fas fa-home"></i></a>
+                </div>
+                <div style="color: #fff; border-left: #fff solid 3px; font-size: 25px;" class="control" id="notification">
+                    <a href="{% url 'bordnotif' %}"><i class="fas fa-bell" data-count="N"></i><span>N</span> </a>
+                </div>
+                <div class="control" id="menu">
+                    <a href="{% url 'bordmenu' %}"> <i class="fas fa-book-open"></i></a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordcalendar' %}"> <i class="far fa-calendar-alt"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'borduserf' %}"> <i class="fas fa-user-friends"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordmodif' %}"> <i class="fas fa-bullhorn"></i> </a>
+                </div>
+                <div class="control">
+                    <a href="{% url 'bordbost' %}"><i class="fas fa-rocket"></i> </a>
+                </div>
+            </div>
+        </div>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <h2>Gestions des Présences , des Réservations du jour et des Commandes </h2>
+            <p class="status online">Statut:  ({{ resto.Etat }})</p>
+        </header>
+
+        <section class="widgets-grid">
+            <div class="widget total-orders">
+                <h3>Commandes du Jour</h3>
+                <p class="metric">14</p>
+            </div>
+            <div class="widget new-reservations">
+                <h3>Réservations du jour</h3>
+                <p class="metric">{{ nbr_reservations_today }}</p>
+            </div>
+            <div class="widget pending-income">
+                <h3>Nombre de réservations en attente de présence</h3>
+                <p class="metric">{{ reservations_passees|length }}</p>
+            </div>
+        </section>
+        
+        <section class="recent-orders">
+            <h3>Reservations (du Jour)</h3>
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>ID Reservations</th>
+                        <th>Client</th>
+                        <th>Statut</th>
+                        <th>Nombre de personne</th>
+                        <th>Tables</th>
+                        <th>Heure</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-list">
+                    {% for reservation in reservations_today %}
+                    <tr class="new">
+                        <td>#202500{{ reservation.id }}</td>
+                        <td>{{ reservation.nom }} {{ reservation.user.prenom }}</td>
+                        <td class="status-new">{{ reservation.statut }}</td>
+                        <td>{{ reservation.nbr_personne }} personnes</td>
+                        <td>
+                            {% for table in reservation.tables.all %}
+                                {{ table.numero }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td>{{ reservation.heure_d |date:"H:i" }}</td>
+                        <td>{% if reservation.statut  == 'Annulée' %}
+                            {% else %}
+                            {% if reservation.est_en_cours %}
+                            <button onclick="window.location.href='{% url 'present_reservationj' reservation.id %}'" class="btn-action accept"><i class="fa-solid fa-user-check" ></i> Présent </button>
+                            <button onclick="window.location.href='{% url 'absent_reservationj' reservation.id %}'" class="btn-action refuse"><i class="fas fa-fas fa-user-times"></i> Absent</button>
+                            {% else %}
+                            <button onclick="window.location.href='{% url 'accepter_reservationj' reservation.id %}'" class="btn-action accept"><i class="fas fa-check" ></i> Accepter</button>
+                            <button onclick="window.location.href='{% url 'refuser_reservationj' reservation.id %}'" class="btn-action refuse"><i class="fas fa-ban"></i> Refuser</button>
+                            {% endif %}
+                            {% endif %}
+                            {% comment %} <button onclick="window.location.href=''" class="btn-action chat"><i class="fas fa-comments"></i> Causer</button> {% endcomment %}
+                            <button onclick="window.location.href='{% url 'details_user' reservation.user.id %}'" class="btn-action accept">Fiche du Client <i class="fas fa-address-card"></i></button></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center;">Aucune réservation pour aujourd'hui <i class="fa-solid fa-chair"></i> <i class="fa-solid  fa-walking"></i>.</td>
+                    </tr>
+                    {% endfor %}
+                    
+                </tbody>
+            </table>
+        </section>
+        <br>
+        <section class="recent-orders">
+            <h3>Reservations (en Attente de presence)</h3>
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>ID Reservations</th>
+                        <th>Client</th>
+                        <th>Statut</th>
+                        <th>Nombre de personne</th>
+                        <th>Heure</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-list">
+                    {% for reservation in reservations_passees %}
+                    <tr class="new">
+                        <td>#202500{{ reservation.id }}</td>
+                        <td>{{ reservation.nom }} {{ reservation.user.prenom }}</td>
+                        <td class="status-new">{{ reservation.statut }}</td>
+                        <td>{{ reservation.nbr_personne }} personnes</td>
+                        <td>{{ reservation.heure|date:"H:i" }}</td>
+                        <td>
+                            <button onclick="window.location.href='{% url 'present_reservationj' reservation.id %}'" class="btn-action accept"><i class="fa-solid fa-user-check" ></i> Présent </button>
+                            <button onclick="window.location.href='{% url 'absent_reservationj' reservation.id %}'" class="btn-action refuse"><i class="fas fa-fas fa-user-times"></i> Absent</button>
+                            
+                            <button onclick="window.location.href=''" class="btn-action chat"><i class="fas fa-comments"></i> Causer</button>
+                            <button onclick="window.location.href='{% url 'details_user' reservation.user.id %}'" class="btn-action accept">Fiche du Client <i class="fas fa-address-card"></i></button></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center;">Aucune réservation en attente de presence <i class="far fa-smile-beam"></i>.</td>
+                    </tr>
+                    {% endfor %}
+                    
+                </tbody>
+            </table>
+        </section>
+        <br>
+        <section class="recent-orders">
+            <h3>Commandes (du jours)</h3>
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>ID Commande</th>
+                        <th>Client</th>
+                        <th>Statut</th>
+                        <th>Montant</th>
+                        <th>Heure</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-list">
+                    <tr class="new">
+                        <td>#2025001</td>
+                        <td>Alice Dupont</td>
+                        <td class="status-new">NOUVELLE</td>
+                        <td>3550 Francs CFA</td>
+                        <td>12:30</td>
+                        <td><button class="btn-action accept">Voir plus</button></td>
+                    </tr>
+                    <tr class="preparing">
+                        <td>#2025002</td>
+                        <td>Marc Leblanc</td>
+                        <td class="status-preparing">En Préparation</td>
+                        <td>6200 Francs CFA</td>
+                        <td>12:15</td>
+                        <td><button class="btn-action ready">Prêt</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="charts-area">
+            <div class="chart">
+            <h3>Performance des Reservations</h3>
+            <div class="chart-container">
+                <canvas id="salesChart"></canvas>
+            </div>
+            </div>
+            <div class="chart">
+            <h3>Présence des clients (du jours)</h3>
+            <div class="chart-container">
+                <canvas id="presenceChart"></canvas>
+            </div>
+            </div>
+            <div class="chart">
+
+            <h3>Etat des réservations (du jours)</h3>
+            <div class="chart-container">
+            <canvas id="etatChart"></canvas>
+            </div>
+            </div>
+        </section>
+    </main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+     <script>
+const labels = {{ labels|safe }};
+const dataValues = {{ data|safe }};
+</script>
+ <script src="{% static 'js/dashboard-script.js' %}"></script>
+ <script>
+
+const presenceData = {
+    labels: ['Présent', 'Absent (Retard)'],
+    datasets: [{
+        label: 'Présence des clients',
+        data: [{{cour}}, {{Retard}}],
+        backgroundColor: [
+            '#28a745',
+            '#dc3545'
+        ]
+    }]
+};
+
+new Chart(document.getElementById('presenceChart'), {
+    type: 'pie',
+    data: presenceData
+});
+
+</script>
+    <script>
+
+const etatData = {
+    labels: ['Acceptée', 'En attente', 'Annulée', 'Terminée', 'Refusée'],
+    datasets: [{
+        label: 'Etat des réservations',
+        data: [{{acceptee}}, {{attente}}, {{annulee}}, {{terminee}},  {{refusee}}],
+        backgroundColor: [
+            '#28a745',
+            '#ffc107',
+            '#ff0772',
+            '#5aff07',
+            '#ff0000'
+        ]
+    }]
+};
+
+new Chart(document.getElementById('etatChart'), {
+    type: 'doughnut',
+    data: etatData
+});
+
+</script>
+    
+    </body>
+</html>
